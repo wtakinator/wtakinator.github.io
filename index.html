@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ワールドトリガー アキネイター</title>
+<meta name="claude:search" content="ワールドトリガーの登場キャラクターを題材にした、アキネイター風のキャラ当て対戦ゲーム。お互いにお題のキャラを決め、はい・いいえで答えられる質問を交互に出し合って、先に相手のお題を当てた方が勝ち。光る緑のトリオンキューブが回るダークなトップ画面から、AI相手のひとりプレイ（3段階の難易度）と、ほかの閲覧者とのオンライン対戦が選べる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#03100b;--pn:#0a1d16;--pn2:#11291f;--ln:#1f4c3b;--ink:#eafff6;--dim:#8db8a7;--tr:#3df5a6;--tr2:#12b874;--red:#ff3d5a;--blue:#3b8cff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:grid;place-items:center;min-height:var(--vh,100dvh);background:radial-gradient(ellipse 90% 55% at 50% 30%,#0c3a29 0,transparent 70%),repeating-linear-gradient(0deg,#0b231a 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,#0b231a 0 1px,transparent 1px 44px),var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--tr);outline-offset:2px}
+.h{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.02em}
+.dim{color:var(--dim)}
+.btn{min-height:52px;padding:10px 22px;border-radius:14px;font-weight:900;font-size:17px;border:2px solid var(--tr);color:var(--tr);background:rgba(61,245,166,.06);transition:transform .12s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(180deg,#5dffbd,#17c27c);color:#032015;border-color:#8affd0;box-shadow:0 0 22px rgba(61,245,166,.45)}
+.btn.ghost{border-color:var(--ln);color:var(--dim);background:transparent}
+.btn:disabled{opacity:.4;pointer-events:none}
+.icon{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--ln);background:rgba(10,29,22,.8);color:var(--tr)}
+.icon svg{width:24px;height:24px}
+.give{min-height:40px;padding:4px 14px;border-radius:10px;border:1px solid #7a3442;color:#ff8a9b;font-weight:900;font-size:14px;background:rgba(255,61,90,.08);flex:none}
+.give:active{transform:scale(.96)}
+.app{position:relative;width:100%;height:var(--vh,100dvh);overflow:hidden}
+.scr{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);width:100%;max-width:520px;margin:0 auto;display:none;flex-direction:column}
+.scr.on{display:flex;animation:fin .35s ease}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+input,textarea{width:100%;font-size:16px;background:#061611;border:2px solid var(--ln);border-radius:12px;padding:12px 14px;outline:0}
+input:focus,textarea:focus{border-color:var(--tr)}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sug button{min-height:38px;padding:4px 12px;border-radius:99px;background:var(--pn2);border:1px solid var(--ln);font-size:14px}
+.sug button small{color:var(--dim);margin-left:4px;font-size:11px}
+.err{color:#ff8a9b;font-size:14px;min-height:1.4em;margin:2px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<style>
+#s-top{align-items:center;justify-content:space-between;padding:12px 16px 28px;container-type:inline-size}
+#b-set{align-self:flex-end;flex:none}
+.logo{margin-top:6px;width:100%;line-height:1;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.logo i{display:block;width:min(84vw,420px);width:min(86cqi,420px);height:1px;background:linear-gradient(90deg,transparent,var(--tr),transparent)}
+.logo b{display:block;font-family:"M PLUS 1",sans-serif;font-weight:800;white-space:nowrap;font-size:clamp(24px,8vw,44px);font-size:clamp(22px,8.2cqi,44px);letter-spacing:.1em;margin-right:-.1em;color:#f2fff9;text-shadow:0 0 20px rgba(61,245,166,.45)}
+.logo b+b{font-size:clamp(18px,5.6vw,30px);font-size:clamp(16px,5.8cqi,30px);letter-spacing:.34em;margin-right:-.34em;color:var(--tr);text-shadow:0 0 12px rgba(61,245,166,.35)}
+.stage{flex:1;display:grid;place-items:center;perspective:700px;width:100%;min-height:200px;position:relative}
+.stage::after{content:"";position:absolute;width:170px;height:26px;bottom:14%;border-radius:50%;background:radial-gradient(rgba(61,245,166,.45),transparent 70%);filter:blur(4px);animation:shad 4s ease-in-out infinite}
+@property --g{syntax:'<length>';inherits:true;initial-value:0px}
+.flo{animation:flo 4s ease-in-out infinite}
+.cube{--s:62px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;animation:spin 11s linear infinite,brth 3.6s ease-in-out infinite}
+.sc{position:absolute;inset:0;transform-style:preserve-3d;transform:translate3d(calc(var(--x)*(var(--s)/2 + var(--g))),calc(var(--y)*(var(--s)/2 + var(--g))),calc(var(--z)*(var(--s)/2 + var(--g))))}
+.sc i{position:absolute;inset:0;background:radial-gradient(circle,#c9ffe8 0,#5dffbd 55%,#3df5a6 100%);border:2px solid #8affcf;box-shadow:0 0 16px rgba(61,245,166,.85),inset 0 0 10px rgba(255,255,255,.5)}
+.sc i:nth-child(1){transform:translateZ(calc(var(--s)/2))}.sc i:nth-child(2){transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.sc i:nth-child(3){transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.sc i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.sc i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2));filter:brightness(1.12)}.sc i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s)/2));filter:brightness(.85)}
+@keyframes spin{from{transform:rotateX(-24deg) rotateY(0)}to{transform:rotateX(-24deg) rotateY(360deg)}}
+@keyframes brth{0%,18%{--g:0px}48%,66%{--g:14px}100%{--g:0px}}
+@keyframes flo{50%{transform:translateY(-14px)}}
+@keyframes shad{50%{transform:scale(.8);opacity:.6}}
+.menu{display:grid;gap:12px;width:100%;max-width:340px}
+.menu .btn{min-height:58px;font-size:19px}
+.fan{margin:14px 0 0;max-width:340px;text-align:center;font-size:11.5px;line-height:1.6;color:var(--dim)}
+.fan b{color:var(--ink);font-weight:700}
+</style>
+<section id="s-top" class="scr on">
+  <button id="b-set" class="icon" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <div class="logo" role="heading" aria-level="1"><i aria-hidden="true"></i><b>ワールドトリガー</b><b>アキネイター</b><i aria-hidden="true"></i></div>
+  <div class="stage"><div class="flo"><div class="cube"><div class="sc" style="--x:-1;--y:-1;--z:-1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:-1;--y:-1;--z:1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:-1;--y:1;--z:-1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:-1;--y:1;--z:1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:1;--y:-1;--z:-1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:1;--y:-1;--z:1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:1;--y:1;--z:-1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:1;--y:1;--z:1"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div>
+  <div class="menu">
+    <button class="btn pri" id="b-solo">ひとりであそぶ</button>
+    <button class="btn" id="b-net">せかいとあそぶ</button>
+    <button class="btn ghost" id="b-how">あそびかた</button>
+  </div>
+  <p class="fan">本作は個人が制作した<b>非公式のファンゲーム</b>です。原作者・出版社・その他関係各社とは一切関係ありません。AIの回答は正確でない場合があります。</p>
+</section>
+
+<style>
+.sub{padding:16px 20px 28px;gap:14px;overflow-y:auto}
+.sub header{display:flex;align-items:center;gap:12px}
+.sub h2{margin:0;font-size:26px}
+.cs{background:var(--pn);border:2px solid var(--ln);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.cs h3{margin:0;font-size:18px;color:var(--tr)}
+.cs .lb{font-weight:900;font-size:14px;color:var(--dim);margin:0 0 8px}
+.seg{display:grid;gap:8px}
+.seg button{min-height:52px;border-radius:12px;border:2px solid var(--ln);background:#061611;font-weight:900;font-size:16px;line-height:1.2;padding:6px}
+.seg button small{display:block;font-weight:400;font-size:11.5px;color:var(--dim)}
+#o-mode small{font-size:10px;white-space:nowrap;letter-spacing:-.02em;margin-top:2px}
+.seg button.two{font-size:13px;line-height:1.15}
+.seg button.two small{font-size:inherit;font-weight:inherit;color:inherit}
+.seg button.on{border-color:var(--tr);background:#0e3326;color:var(--tr);box-shadow:0 0 14px rgba(61,245,166,.3)}
+.seg button.on small{color:#bff5e5}
+.m2{grid-template-columns:1fr 1fr}.m4{grid-template-columns:repeat(4,minmax(0,1fr))}.m4 button{font-size:15px}.m6{grid-template-columns:repeat(6,minmax(0,1fr))}.m3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.m6 button{font-size:18px;padding:4px 2px}.m6 button[data-n="6"]{line-height:1.05}.m6 button[data-n="6"] small{font-size:11px;font-weight:900;color:inherit}
+.stp{display:none;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+.stp.on{display:flex}
+.stp button{width:44px;height:44px;border-radius:12px;border:2px solid var(--ln);font-size:22px;color:var(--tr)}
+.stp b{font-family:"Dela Gothic One";font-weight:400;font-size:28px;min-width:3ch;text-align:center}
+.sub .go{margin-top:auto;min-height:62px;font-size:21px}
+</style>
+<section id="s-solo" class="scr sub">
+  <header><button class="icon back" aria-label="戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="h">ひとりであそぶ</h2></header>
+  <div class="cs">
+    <h3 class="h">カスタム設定</h3>
+    <div><p class="lb">あそびかた</p><div class="seg m2" id="o-mode"><button data-v="solo" class="on">ソロで当てる<small>AIのお題をひたすら推理</small></button><button data-v="alt">交互に当てる<small>AIと質問し合って勝負</small></button></div></div>
+    <div><p class="lb">当てる人数</p><div class="seg m6" id="o-num"><button data-n="1" class="on">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6<small>以上</small></button></div>
+      <div class="stp" id="o-stp"><button id="o-minus" aria-label="減らす">−</button><b id="o-big">6</b><button id="o-plus" aria-label="増やす">＋</button><span class="dim">人（最大10）</span></div></div>
+    <div><p class="lb">質問回数の上限</p><div class="seg m4" id="o-lim"><button data-l="0" class="on two">設定<small>しない</small></button><button data-l="5">5回</button><button data-l="7">7回</button><button data-l="10">10回</button></div></div>
+    <div><p class="lb">難易度</p><div class="seg m3" id="diff"><button data-d="easy">イージー<small>主要キャラ</small></button><button data-d="normal" class="on">ノーマル<small>おなじみ</small></button><button data-d="hard">ハード<small>全キャラ</small></button></div></div>
+  </div>
+  <button class="btn pri go" id="b-go">挑戦する</button>
+</section>
+
+<section id="s-ncfg" class="scr sub">
+  <header><button class="icon back" aria-label="戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="h">せかいとあそぶ</h2></header>
+  <div class="cs">
+    <h3 class="h">カスタム設定</h3>
+    <p class="dim" style="margin:0;font-size:13.5px;line-height:1.5">同じ設定でマッチングを待っているプレイヤーとだけ対戦します。</p>
+    <div><p class="lb">当てる人数</p><div class="seg m6" id="n-num"><button data-n="1" class="on">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6<small>以上</small></button></div>
+      <div class="stp" id="n-stp"><button id="n-minus" aria-label="減らす">−</button><b id="n-big">6</b><button id="n-plus" aria-label="増やす">＋</button><span class="dim">人（最大10）</span></div></div>
+    <div><p class="lb">質問回数の上限</p><div class="seg m4" id="n-lim"><button data-l="0" class="on two">設定<small>しない</small></button><button data-l="5">5回</button><button data-l="7">7回</button><button data-l="10">10回</button></div></div>
+  </div>
+  <button class="btn pri go" id="n-go">挑戦する</button>
+</section>
+
+<style>
+#s-match{align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center}
+#s-match .cube{--s:44px;animation:spin 2.4s linear infinite,brth 1.8s ease-in-out infinite}
+#s-match .stage{flex:none;height:200px}
+#s-match .stage::after{display:none}
+#m-t{font-size:30px;margin:0}
+#m-t.hit{color:var(--tr);font-size:52px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+#m-s{margin:0;min-height:3em}
+</style>
+<section id="s-match" class="scr">
+  <div class="stage"><div class="cube" id="m-cube"><div class="sc" style="--x:-1;--y:-1;--z:-1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:-1;--y:-1;--z:1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:-1;--y:1;--z:-1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:-1;--y:1;--z:1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:1;--y:-1;--z:-1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:1;--y:-1;--z:1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:1;--y:1;--z:-1"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="sc" style="--x:1;--y:1;--z:1"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+  <p id="m-t" class="h">マッチング中…</p>
+  <p id="m-s" class="dim"></p>
+  <button class="btn ghost" id="m-cancel">キャンセル</button>
+</section>
+
+<style>
+#s-game{background:rgba(3,16,11,.55)}
+.gh{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--ln);background:rgba(6,22,17,.92)}
+.gh .mid{text-align:center;line-height:1.25;overflow:hidden}
+.gh .mid b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh .mid small{color:var(--dim);font-size:12.5px}
+.turn{font-family:"Dela Gothic One";color:var(--tr);text-align:right;line-height:1;font-size:12px;padding:6px 10px;border:1px solid var(--ln);border-radius:10px}
+.turn b{display:block;font-size:24px;font-weight:400}
+.gmain{flex:1;overflow-y:auto;padding:12px 14px 8px;display:flex;flex-direction:column;gap:10px}
+.aiw{width:100%;font-size:11.5px;color:#ffd98a}
+.info{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13.5px;color:var(--dim)}
+
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.log li,#h-list li{display:flex;align-items:center;gap:10px;padding:9px 9px 9px 12px;border-radius:14px;background:var(--pn);border:1px solid var(--ln);max-width:92%;font-size:15px}
+.tx{flex:1;overflow-wrap:anywhere}.tx .ai{display:block;font-size:11px;color:#ffd98a}
+.sb{flex:none;width:46px;height:46px;border-radius:11px;display:grid;place-items:center;border:2px solid;font-size:12px;font-weight:900;background:#061611}
+.sb svg,.aw-b svg{width:70%;height:70%;fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.yr{color:var(--red);border-color:var(--red)}.yg{color:#2fe08a;border-color:#2fe08a}.yk{color:#9aa8a3;border-color:#6d827a}.yb{color:var(--blue);border-color:var(--blue)}.sw{color:var(--dim);border-color:var(--ln);border-style:dashed}
+.sok{background:var(--red);border-color:var(--red);color:#fff;width:auto;padding:0 8px}.snear{background:#2fe08a;border-color:#2fe08a;color:#032015;width:auto;padding:0 8px}.sng{background:var(--blue);border-color:var(--blue);color:#fff;width:auto;padding:0 8px}
+.log li.me{align-self:flex-end;background:#0f3022;border-color:#2a6b52}
+.tx .w{display:block;font-size:11.5px;color:var(--dim);margin-bottom:2px}
+.xa{display:inline-block;margin-top:6px;font-weight:900;font-size:13px;padding:2px 10px;border-radius:99px}
+.log li.gs{border-style:dashed}
+.a1{background:#1fd68a;color:#032015}.a2{background:#7fd9c0;color:#032015}.a3{background:#5b6f68;color:#fff}.a4{background:#ff5c74;color:#fff}.aok{background:var(--red);color:#fff}.ang{background:var(--blue);color:#fff}
+.gmsg{margin:auto 0 0;text-align:center;color:var(--dim);font-size:14px}
+.setup{flex:1;overflow-y:auto;padding:26px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center}
+.setup h2{font-size:24px;margin:0;color:var(--tr)}
+.setup p{margin:0}
+.setup .btn{width:100%}
+.sutop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+#t-back{width:auto;min-height:42px;padding:6px 12px;font-size:13.5px}
+#t-tm{margin:0 0 0 auto}
+.tmr{font-family:"Dela Gothic One";font-size:22px;color:var(--tr);font-variant-numeric:tabular-nums}
+.tmr.low{color:#ff8a9b}
+#t-th{margin-bottom:10px;border-color:#2a6b52}
+.spin{width:54px;height:54px;margin:0 auto 10px;border:3px solid var(--ln);border-top-color:var(--tr);border-radius:12px;animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.auto{display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#3b2a07;color:#ffd98a;font-size:13.5px;border-top:1px solid #6b4f12}
+.auto.on{display:flex}
+.auto button{min-height:40px;padding:4px 14px;border-radius:10px;background:#ffd98a;color:#3b2a07;font-weight:900}
+</style>
+<style>
+.pan{height:clamp(250px,34dvh,340px);display:flex;flex-direction:column;padding:10px 14px 12px;border-top:2px solid var(--tr2);background:linear-gradient(180deg,#0b2219,#06140f);box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+.pan.rev{height:auto;padding:12px 14px 14px}
+.pan.rev .prow{display:none}
+#p-r{flex:none;gap:6px;text-align:center}
+#p-r .btn{width:100%}
+#p-r p{margin:0;font-size:13px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tabs{display:flex;background:#051510;border:1px solid var(--ln);border-radius:12px;padding:3px}
+.tabs button{min-height:40px;padding:4px 22px;border-radius:9px;font-weight:900;color:var(--dim)}
+.tabs button.on{background:var(--tr);color:#032015}
+.tm{font-family:"Dela Gothic One";font-size:20px;color:var(--tr);margin-left:auto;font-variant-numeric:tabular-nums}
+.tm.low{color:#ff8a9b}
+.pan.tall{height:clamp(340px,46dvh,440px)}
+.pane{display:none;flex:1;flex-direction:column;gap:8px;overflow-y:auto}
+.pane.on{display:flex}
+#q-in{flex:1;resize:none;min-height:70px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row .btn{min-width:150px}
+.qq{margin:0;padding:8px 12px;border-radius:12px;background:var(--pn2);font-weight:700;font-size:15.5px}
+.qq small{display:block;color:var(--dim);font-weight:400;font-size:12px}
+.ans{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;min-height:120px}
+.ans button{border-radius:14px;font-weight:900;font-size:16px;line-height:1.25;border:2px solid transparent;transition:transform .1s}
+.ans button:active{transform:scale(.96)}
+.ans .y{grid-area:1/1/3/2;background:#1fd68a;color:#032015;font-size:24px}
+.ans .py{grid-area:1/2/2/3;background:#123a2d;border-color:#7fd9c0;color:#bff5e5;font-size:14px}
+.ans .u{grid-area:2/2/3/3;background:#1b2723;border-color:#6d827a;color:#d8e6e0;font-size:11.5px;line-height:1.2;padding:2px}
+.ans .n{grid-area:1/3/3/4;background:#ff5c74;color:#fff;font-size:24px}
+#p-w{align-items:center;justify-content:center;text-align:center}
+#p-w p{margin:0}
+#w-t{font-weight:900;font-size:17px}
+.dots{display:flex;gap:8px;margin-bottom:6px}
+.dots i{width:12px;height:12px;background:var(--tr);border-radius:3px;animation:dt 1.2s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{50%{transform:translateY(-8px) rotate(45deg);opacity:.4}}
+</style>
+<section id="s-game" class="scr">
+  <header class="gh">
+    <button class="icon" id="b-his" aria-label="質問履歴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg></button>
+    <div class="mid"><b id="g-vs"></b><small id="g-st"></small></div>
+    <div class="turn">TURN<b id="g-turn">-</b></div>
+  </header>
+  <div class="setup" id="g-setup">
+    <div id="su-in">
+      <div class="sutop"><button class="btn ghost" id="t-back">← カスタム設定に戻る</button><p class="tmr" id="t-tm" hidden></p></div>
+      <h2 class="h">相手が当てるお題を決めよう！</h2>
+      <p class="dim" style="margin:6px 0 10px" id="t-sub"></p>
+      <input id="t-th" maxlength="30" placeholder="お題のテーマ（例：同じチームの戦闘員3人）" autocomplete="off">
+      <div class="picked" id="t-picked"></div>
+      <input id="t-in" placeholder="キャラ名を入力（ひらがなでもOK）" autocomplete="off">
+      <div class="sug" id="t-sug"></div>
+      <p class="err" id="t-err"></p>
+      <p class="dim" id="t-ost" style="font-size:13.5px;min-height:1.3em"></p>
+      <button class="btn pri" id="t-ok">決定</button>
+      <button class="btn ghost" id="t-rand" style="margin-top:8px">おまかせで選ぶ</button>
+    </div>
+    <div id="su-wait" hidden>
+      <div class="spin"></div>
+      <h2 class="h" id="su-wt">相手の入力を待っています…</h2>
+      <p class="dim" style="margin-top:8px">あなたのお題：<b id="t-me" style="color:var(--ink)"></b></p>
+    </div>
+  </div>
+  <div class="gmain" id="g-main" hidden>
+    <div class="info"><span id="i-mewrap">あなたのお題（相手が当てる）<span id="i-me"></span> <span id="i-meth" class="dim"></span></span><span id="i-oth" class="dim"></span><span id="i-prog"></span><span id="i-ng"></span><span id="i-ai" class="aiw">※AIの回答は正確でない場合があります</span></div>
+    <ol class="log" id="log"></ol>
+    <p class="gmsg" id="g-msg"></p>
+  </div>
+  <div class="auto" id="auto"><span>AIがあなたの代わりに操作しています</span><button id="b-back">操作に戻る</button></div>
+  <div class="pan" id="pan" hidden>
+    <div class="prow">
+      <div class="tabs" id="tabs"><button data-t="q" class="on">質問</button><button data-t="g">回答</button></div>
+      <div class="tm" id="tm"></div>
+      <button class="give" id="b-give" aria-label="降参する">降参</button>
+    </div>
+    <div class="pane on" id="p-q">
+      <textarea id="q-in" maxlength="60" placeholder="はい／いいえで答えられる質問を入力（例：玉狛支部の所属ですか？）"></textarea>
+      <div class="row"><span class="dim" id="q-cnt">0 / 60</span><button class="btn pri" id="q-done">入力完了</button></div>
+    </div>
+    <div class="pane" id="p-g">
+      <p class="dim" id="g-note" style="margin:0;font-size:13px"></p>
+      <div class="slots" id="g-slots"></div>
+      <input id="g-in" placeholder="相手のお題だと思うキャラ名" autocomplete="off">
+      <div class="sug" id="g-sug"></div>
+      <p class="err" id="g-err" style="margin:0"></p>
+      <button class="btn pri" id="g-done">この答えで回答する</button>
+    </div>
+    <div class="pane" id="p-a">
+      <p class="qq" id="a-q"></p>
+      <div class="slots" id="a-slots"></div>
+      <div class="ans" id="a-btns"><button class="y" data-a="はい">はい</button><button class="py" data-a="部分的にはい">部分的に<br>はい</button><button class="u" data-a="どちらともいえない" aria-label="わからない／どちらともいえない">わからない／<br>どちらとも<br>いえない</button><button class="n" data-a="いいえ">いいえ</button></div>
+      <button class="btn pri" id="a-go" hidden>この回答を送る</button>
+    </div>
+    <div class="pane" id="p-r"><p class="dim">対戦の履歴を表示しています</p><button class="btn pri" id="b-rev">閲覧を終了する</button></div>
+    <div class="pane" id="p-w"><div class="dots"><i></i><i></i><i></i></div><p id="w-t"></p><p id="w-s" class="dim"></p></div>
+  </div>
+</section>
+
+<style>
+.ov{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:rgba(2,10,7,.78);backdrop-filter:blur(3px);text-align:center;padding:20px}
+.ov.on{display:grid;animation:fin .2s}
+.tb b{display:block;font-size:72px;line-height:1;color:var(--tr);text-shadow:0 0 30px rgba(61,245,166,.8);animation:slide .5s cubic-bezier(.2,1.4,.4,1)}
+.tb span{display:block;margin-top:14px;font-weight:900;font-size:18px}
+@keyframes slide{from{transform:translateX(-60%) skewX(-20deg);opacity:0}}
+.coin{width:130px;height:130px;margin:0 auto 22px;position:relative;transform-style:preserve-3d;animation:flip 2s cubic-bezier(.2,.7,.3,1) forwards}
+.coin div{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-family:"Dela Gothic One";font-size:52px;backface-visibility:hidden;border:6px solid #b6ffe0;background:radial-gradient(#5dffbd,#12a866);color:#032015;box-shadow:0 0 30px rgba(61,245,166,.6)}
+.coin div+div{transform:rotateY(180deg);background:radial-gradient(#d7e4df,#6f8a80);border-color:#e8f2ee}
+@keyframes flip{from{transform:rotateY(0) translateY(0)}40%{transform:rotateY(calc(var(--end)*.5)) translateY(-60px)}to{transform:rotateY(var(--end))}}
+#c-t{font-size:30px;margin:0;min-height:1.3em}
+.rbox svg{width:min(62vw,230px);height:auto;overflow:visible}
+.rbox circle,.rbox path,.rbox polygon{fill:none;stroke-width:16;stroke-linecap:round;stroke-dasharray:500;stroke-dashoffset:500}
+.rbox circle{stroke:var(--red);filter:drop-shadow(0 0 10px rgba(255,61,90,.7))}
+.rbox path{stroke:var(--blue);filter:drop-shadow(0 0 10px rgba(59,140,255,.7))}
+.rbox polygon{stroke:#2fe08a;stroke-linejoin:round;filter:drop-shadow(0 0 10px rgba(47,224,138,.7))}
+.rbox.ok circle,.rbox.ng path,.rbox.near polygon{animation:draw .6s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#r-t{font-size:44px;margin:8px 0 0}
+.rbox.ok #r-t{color:var(--red)}.rbox.ng #r-t{color:var(--blue)}.rbox.near #r-t{color:#2fe08a}
+#r-s{margin:6px 0 0;font-weight:700}
+.cut{width:100%;overflow:hidden}
+.band{background:linear-gradient(90deg,transparent,#0d3a2a 12%,#0d3a2a 88%,transparent);border-block:3px solid var(--tr);padding:18px 10px;transform:skewY(-6deg);animation:band .45s cubic-bezier(.2,1.3,.4,1)}
+.band p span{white-space:nowrap}
+.band p{margin:0;font-size:clamp(22px,7vw,34px);line-height:1.25;color:#fff;text-shadow:0 0 18px rgba(61,245,166,.9);transform:skewY(6deg);animation:bandt .5s .1s cubic-bezier(.2,1.3,.4,1) backwards}
+.band b{font-weight:400;color:var(--tr);font-size:1.5em;margin:0 .08em}
+@keyframes band{from{transform:skewY(-6deg) scaleY(0)}}
+@keyframes bandt{from{transform:skewY(6deg) translateX(110%)}}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:26px}
+.cards i{font-style:normal;width:44px;height:58px;border-radius:9px;display:grid;place-items:center;font-family:"Dela Gothic One";font-size:28px;color:#032015;background:linear-gradient(160deg,#9dffd6,#17c27c);box-shadow:0 0 16px rgba(61,245,166,.6);animation:pop .4s cubic-bezier(.2,1.6,.4,1) backwards}
+#ov-ans{background:rgba(2,10,7,.5);pointer-events:none}
+.aw{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.aw p{margin:0}
+#aw-w{font-weight:900;font-size:15px;color:var(--dim)}
+.aw-b{width:150px;height:150px;margin:10px auto;border-radius:28px;border:6px solid;display:grid;place-items:center;background:rgba(3,16,11,.9);box-shadow:0 0 40px currentColor}
+.aw-b svg{stroke-width:5}
+#aw-t{font-size:30px}
+#aw-q{max-width:300px;margin:6px auto 0!important;font-size:14px}
+.picked{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
+.picked span,.picked button{min-height:38px;padding:4px 12px;border-radius:10px;font-size:14px;border:1px dashed var(--ln);color:var(--dim);display:inline-flex;align-items:center;gap:6px}
+.picked button{border:1px solid var(--tr);color:var(--ink);background:#0f3022;font-weight:700}
+.picked button span{border:0;padding:0;min-height:0;color:var(--dim)}
+#i-me b{display:inline-block;color:var(--ink);background:#13392b;border:1px solid var(--tr2);padding:1px 9px;border-radius:99px;margin:2px 0 0 4px}
+#i-me b.done{text-decoration:line-through;opacity:.5}
+#i-prog b{color:var(--tr)}
+.htabs{display:grid;grid-template-columns:1fr 1fr;background:#051510;border:1px solid var(--ln);border-radius:12px;padding:3px;margin-bottom:12px}
+.htabs button{min-height:42px;border-radius:9px;font-weight:900;color:var(--dim)}
+.htabs button.on{background:var(--tr);color:#032015}
+#h-list li{max-width:none}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.slots:empty{display:none}
+.slots button{min-height:40px;padding:3px 8px 3px 4px;border-radius:10px;border:1px solid var(--ln);background:#061611;display:inline-flex;align-items:center;gap:6px;font-size:13px;max-width:100%}
+.slots button.cur{border-color:var(--tr);box-shadow:0 0 0 2px rgba(61,245,166,.35)}
+.slots button i{font-style:normal;font-weight:900;font-size:11px;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--pn2);color:var(--dim)}
+.slots .sb{width:28px;height:28px;border-width:2px;border-radius:7px}
+.sbs{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:52%}
+.sbs .sb{width:30px;height:30px;border-radius:8px;border-width:2px;position:relative}
+.sbs.one .sb{width:46px;height:46px;border-radius:11px}
+.sbs .sb sup{position:absolute;top:-6px;left:-5px;font-size:9px;background:var(--bg);color:var(--dim);border-radius:4px;padding:0 2px;line-height:1.2}
+.aw-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px auto;max-width:340px}
+.aw-row .aw-b{margin:0}
+.aw-row.many .aw-b{width:var(--z);height:var(--z);border-width:4px;border-radius:14px;position:relative}
+.aw-b sup{position:absolute;top:4px;left:7px;font-size:12px;color:var(--dim)}
+.rl{display:grid;gap:4px;margin:10px auto 0;max-width:300px;text-align:left}
+.rl div{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.rl span{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;color:#fff}
+.rl span{background:var(--pn2);color:var(--dim)}
+.ld .spin{width:70px;height:70px}
+#l-n{font-family:"Dela Gothic One";font-size:46px;color:#ffd98a;margin:0}
+</style>
+<div class="ov" id="ov-turn"><div class="tb"><b class="h" id="tb-n">TURN 1</b><span id="tb-s"></span></div></div>
+<div class="ov" id="ov-coin"><div><div class="coin" id="coin"><div>先</div><div>後</div></div><p class="h" id="c-t"></p><p class="dim" id="c-s" style="margin:6px 0 0">コイントスで先攻・後攻を決めます</p></div></div>
+<div class="ov" id="ov-res"><div class="rbox" id="rbox"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="72"/><path d="M42 42L158 158M158 42L42 158"/><polygon points="100,30 168,150 32,150"/></svg><p class="h" id="r-t"></p><p id="r-s"></p><div class="rl" id="r-l"></div></div></div>
+<div class="ov" id="ov-cut"><div class="cut"><div class="band"><p class="h"><span>この<b id="ct-n">1</b>人の</span><br><span>キャラクターを当てろ！</span></p></div><div class="cards" id="ct-cards"></div></div></div>
+<div class="ov" id="ov-ans"><div class="aw"><p id="aw-w"></p><div id="aw-row" class="aw-row"></div><p class="h" id="aw-t"></p><p id="aw-q" class="dim"></p></div></div>
+<div class="ov ld" id="ov-load"><div><div class="spin"></div><p style="font-weight:900;margin:0" id="l-t"></p><p id="l-n">10</p><p class="dim" style="margin:0 0 16px">変化がなければAIが代わりに操作します</p><button class="btn pri" id="l-back">自分で続ける</button></div></div>
+
+<style>
+.mod{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,10,7,.75)}
+.mod.on{display:flex;animation:fin .2s}
+.box{position:relative;width:100%;max-width:440px;max-height:100%;overflow-y:auto;background:var(--pn);border:2px solid var(--tr2);border-radius:20px;padding:22px 20px;box-shadow:0 0 40px rgba(61,245,166,.2)}
+.box h3{margin:0 0 12px;font-size:22px;color:var(--tr)}
+.box .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:12px;font-size:26px;line-height:1;color:var(--dim)}
+.box .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.issue{margin-top:12px;padding:12px 14px;border-radius:12px;background:#3b2a07;border:1px solid #6b4f12;color:#ffe2a6;font-size:14.5px;line-height:1.55;display:flex;flex-direction:column;gap:4px}
+.issue[hidden]{display:none}
+.issue b{color:#ffd98a}
+.cq{padding:14px;border-radius:14px;background:#061611;border:1px solid var(--ln);font-weight:700;font-size:17px;overflow-wrap:anywhere}
+#m-his .box{height:min(80dvh,640px);display:flex;flex-direction:column}
+#h-list{flex:1;overflow-y:auto;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#h-list li .w{display:block;color:var(--dim);font-size:12px}
+.set label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}
+.set input[type=text]{width:58%}
+.set input[type=checkbox]{width:26px;height:26px;accent-color:var(--tr)}
+.how ol{padding-left:1.3em;margin:0}
+.how li{margin-bottom:8px}
+.end{text-align:center}
+.end h3{font-size:44px!important;margin-bottom:6px!important}
+.end .lose{color:var(--blue)!important}
+#e-topics{display:flex;flex-direction:column;gap:14px;margin:16px 0 6px}
+.tsec{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tlb{margin:0;font-size:13px;color:var(--dim);font-weight:700}
+.tth{margin:0;padding:6px 14px;border-radius:99px;background:#13392b;border:1px solid var(--tr2);color:var(--tr);font-size:14px;font-weight:900;max-width:100%}
+.tgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
+.tbox{flex:0 1 calc(50% - 4px);display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px 10px;border-radius:12px;background:#061611;border:1px solid var(--ln);font-size:16px;font-weight:900;color:var(--ink);text-align:center;overflow-wrap:anywhere}
+.tgrid.one .tbox{flex-basis:72%;font-size:19px}
+.tbox small{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;background:var(--pn2);color:var(--dim)}
+.eshare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.eshare .btn{min-height:48px;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+#e-xs{background:#0b0f0d;border-color:#e7f3ee;color:#fff}
+.ipv{max-height:60dvh;overflow:auto;border-radius:12px;border:1px solid var(--ln);margin:10px 0}
+.ipv img{display:block;width:100%;height:auto}
+</style>
+<div class="mod" id="m-cf"><div class="box"><h3 class="h">この質問をしますか？</h3><p class="cq" id="cf-q"></p><div class="issue" id="cf-issue" hidden><b>あいまいな質問です（ターンは消費しません）</b><span id="cf-why"></span></div><div class="acts" id="cf-acts"><button class="btn ghost" data-close>やめる</button><button class="btn pri" id="cf-ok">質問する</button></div><div class="acts" id="cf-acts2" hidden><button class="btn ghost" id="cf-force" style="font-size:13px;padding:8px 6px;white-space:nowrap">このまま質問</button><button class="btn pri" id="cf-fix">書き直す</button></div></div></div>
+<div class="mod" id="m-give"><div class="box"><h3 class="h">降参しますか？</h3><p class="dim" style="margin:0">このゲームはあなたの負けになり、お題が公開されます。</p><div class="acts"><button class="btn ghost" data-close>やめる</button><button class="btn pri" id="gv-ok" style="background:linear-gradient(180deg,#ff7088,#e0304c);border-color:#ff9aab;color:#fff;box-shadow:0 0 22px rgba(255,61,90,.4)">降参する</button></div></div></div>
+<div class="mod" id="m-img"><div class="box"><button class="x" data-close aria-label="閉じる">×</button><h3 class="h">結果の画像</h3><p class="dim" style="margin:0;font-size:13.5px">画像を長押し（パソコンでは右クリック）して保存できます。</p><div class="ipv"><img id="ipv-img" alt="対戦結果と質問ログの画像"></div><button class="btn pri" data-close style="width:100%">閉じる</button></div></div>
+<div class="mod" id="m-his"><div class="box"><button class="x" data-close aria-label="閉じる">×</button><h3 class="h">質問の履歴</h3><div class="htabs" id="h-tabs"><button data-h="opp">相手の質問</button><button data-h="me" class="on">自分の質問</button></div><ol id="h-list"></ol></div></div>
+<div class="mod" id="m-set"><div class="box set"><button class="x" data-close aria-label="閉じる">×</button><h3 class="h">設定</h3>
+  <label>ニックネーム<input type="text" id="s-name" maxlength="12"></label>
+  <label>効果音<input type="checkbox" id="s-sfx"></label>
+  <label><span>AI（Claude）で自由な質問に回答<br><small class="dim">オフにすると簡易判定になります</small></span><input type="checkbox" id="s-ai"></label>
+  <div class="acts" style="grid-template-columns:1fr"><button class="btn pri" data-close>OK</button></div></div></div>
+<div class="mod" id="m-how"><div class="box how"><button class="x" data-close aria-label="閉じる">×</button><h3 class="h">あそびかた</h3><ol>
+  <li><b>ひとりであそぶ</b>では「ソロで当てる（AIのお題を推理するだけ）」か「交互に当てる（AIと質問し合う）」と、当てる人数・難易度を選べます。</li>
+  <li>交互に当てるときは、最初に<b>相手に当ててもらうお題のキャラ</b>を決めます。コイントスで先攻・後攻が決まり、TURN 1 から始まります。</li>
+  <li>質問する番では、相手のお題について「はい／いいえ」で答えられる質問を入力し、<b>入力完了 → 質問する</b>で送ります。</li>
+  <li>答える番では「はい（〇）」「部分的にはい（△）」「わからない／どちらともいえない（‐）」「いいえ（✖）」から答えます。</li>
+  <li>答えがわかったら、質問する番に<b>回答タブ</b>へ切り替えてキャラ名を入力。正解なら勝ち！ はずれるとその番は終わりです。</li>
+  <li>複数人のときは、1つの質問にお題全員ぶんを順番どおりに答えます（例：〇✖〇〇△）。最後の回答も全員を順番どおりに入力し、すべて一致すれば正解です。</li>
+  <li>当てる人数が2人以上のときは、選んだキャラに共通する「お題のテーマ」も決めます（例：同じチームの戦闘員3人）。テーマは答えが公開されるときに一緒に公開されます。</li>
+  <li>質問回数の上限を決めたときは、使い切ると最後の回答が1回だけできます。はずれると脱落（ソロではゲームオーバー）です。</li>
+  <li>持ち時間は各300秒。時間切れや画面を離れたときは10秒後にAIが代わりに操作し、戻ればいつでも交代できます。</li>
+  <li>左上のボタンで、自分の質問・相手の質問をタブで切り替えて見返せます。</li>
+  <li>AIが答える質問は、送る前にあいまいさをチェックします。あいまいな場合は理由を表示し、ターンは消費しません。</li>
+  <li>AIの回答は正確でない場合があります。</li></ol>
+  <p class="dim" style="font-size:13px;margin:12px 0 0">キャラクターの情報は原作の設定をもとにした簡易データです。ファンメイドの非公式ゲームです。</p></div></div>
+<div class="mod" id="m-end"><div class="box end"><button class="x" id="e-x" aria-label="閉じて履歴を見る">×</button><h3 class="h" id="e-t"></h3><p id="e-s" class="dim" style="margin:0"></p>
+  <div id="e-topics"></div>
+  <div class="eshare"><button class="btn" id="e-img">画像で保存</button><a class="btn" id="e-xs" target="_blank" rel="noopener">Xで結果を共有</a></div>
+  <div class="acts"><button class="btn ghost" id="e-top">TOPへ</button><button class="btn pri" id="e-again">もう一度</button></div></div></div>
+<p class="sr" id="toast" style="position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:40;margin:0;padding:8px 16px;border-radius:99px;background:var(--tr);color:#032015;font-weight:900;font-size:14px;display:none;white-space:nowrap"></p>
+</div>
+
+<script>
+{
+/* ===== キャラクターデータ（簡易） ===== */
+const D=[
+// ---- 玉狛支部
+['三雲 修','みくもおさむ',{g:'m',af:'玉狛',sq:'玉狛第二',rk:'B',rkx:{C:'p'},ro:'sh',cap:1,gl:1,se:0,ad:0,bt:0,sch:'p',f:3}],
+['空閑 遊真','くがゆうま',{g:'m',af:'玉狛',sq:'玉狛第二',rk:'B',rkx:{C:'p'},ro:'at',nb:1,se:1,bt:1,ad:0,sch:1,f:3}],
+['雨取 千佳','あまとりちか',{g:'f',af:'玉狛',sq:'玉狛第二',rk:'B',rkx:{C:'p'},ro:'sn',ad:0,bt:0,f:3}],
+['ヒュース・クローニン','ひゅーすくろーにん',{g:'m',af:'玉狛',sq:'玉狛第二',rk:'B',rkx:{C:'p'},ro:'at',nb:1,co:'アフト',bt:0,ad:0,f:3}],
+['宇佐美 栞','うさみしおり',{g:'f',af:'玉狛',sq:'玉狛第二',sqv:'p',sqx:{'玉狛第一':'p'},rk:'A',ro:'op',gl:1,se:0,ad:0,f:3}],
+['迅 悠一','じんゆういち',{g:'m',af:'玉狛',sqx:{'玉狛第一':'p'},rk:'S',rkv:'p',se:1,bt:1,ad:0,old:1,f:3}],
+['木崎 レイジ','きざきれいじ',{g:'m',af:'玉狛',sq:'玉狛第一',rk:'A',ro:'ar',mr:['at','gu','sn'],art:'perfect',cap:1,se:0,ad:1,old:1,f:3}],
+['小南 桐絵','こなみきりえ',{g:'f',af:'玉狛',sq:'玉狛第一',rk:'A',ro:'at',se:0,ad:0,old:1,f:3}],
+['烏丸 京介','からすまきょうすけ',{g:'m',af:'玉狛',sq:'玉狛第一',sqx:{'旧太刀川隊':'p'},rk:'A',ro:'ar',mr:['gu'],art:'mid',se:0,ad:0,f:3}],
+['林藤 ゆり','りんどうゆり',{g:'f',af:'玉狛',sq:'玉狛第一',rk:'A',ro:'op',ad:1,old:1,f:1}],
+['林藤 匠','りんどうたくみ',{g:'m',af:'玉狛',rk:'幹部',ad:1,old:1,f:2}],
+['林藤 陽太郎','りんどうようたろう',{g:'m',af:'玉狛',rk:'なし',ad:0,se:0,f:2}],
+['ミカエル・クローニン','みかえるくろーにん',{g:'m',af:'玉狛',rk:'なし',ro:'at',eng:1,nb:1,ad:1,f:1}],
+['レプリカ','れぷりか',{g:'x',hu:0,af:'玉狛',rk:'なし',nb:'p',f:2}],
+['雷神丸','らいじんまる',{g:'x',hu:0,af:'玉狛',rk:'なし',f:1}],
+// ---- 上層部
+['城戸 正宗','きどまさむね',{g:'m',af:'本部',rk:'幹部',ad:1,old:1,f:2}],
+['忍田 真史','しのだまさふみ',{g:'m',af:'本部',rk:'幹部',ro:'at',ad:1,old:1,f:2}],
+['鬼怒田 本吉','きぬたもときち',{g:'m',af:'本部',rk:'幹部',eng:'p',ad:1,se:0,f:2}],
+['根付 栄蔵','ねつきえいぞう',{g:'m',af:'本部',rk:'幹部',ad:1,se:0,f:1}],
+['唐沢 克己','からさわかつみ',{g:'m',af:'本部',rk:'幹部',ad:1,se:0,f:1}],
+['沢村 響子','さわむらきょうこ',{g:'f',af:'本部',rk:'幹部',mr:['at'],ad:1,f:1}],
+// ---- エンジニア・職員
+['寺島 雷蔵','てらしまらいぞう',{g:'m',af:'本部',rk:'なし',ro:'at',eng:1,bd:'p',f:2}],
+['桐山 諒治','きりやまりょうじ',{g:'m',af:'本部',rk:'なし',eng:1,old:1,ad:1,f:1}],
+['望月 丸香','もちづきまるか',{g:'f',af:'本部',rk:'なし',eng:1,old:1,ad:1,f:1}],
+['水沼 誠二','みずぬませいじ',{g:'m',af:'本部',rk:'なし',staff:1,ad:1,f:1}],
+// ---- S級
+['天羽 月彦','あもうつきひこ',{g:'m',af:'本部',rk:'S',se:1,bt:1,f:1}],
+// ---- A級（ランク戦の順位順）
+['太刀川 慶','たちかわけい',{g:'m',af:'本部',sq:'太刀川隊',sqx:{'旧太刀川隊':1},rk:'A',ro:'at',cap:1,se:0,ad:1,f:2}],
+['出水 公平','いずみこうへい',{g:'m',af:'本部',sq:'太刀川隊',sqx:{'旧太刀川隊':1},rk:'A',ro:'sh',se:0,ad:0,f:2}],
+['唯我 尊','ゆいがたける',{g:'m',af:'本部',sq:'太刀川隊',rk:'A',ro:'gu',ad:0,f:1}],
+['国近 柚宇','くにちかゆう',{g:'f',af:'本部',sq:'太刀川隊',sqx:{'旧太刀川隊':1},rk:'A',ro:'op',ad:0,f:1}],
+['冬島 慎次','ふゆしましんじ',{g:'m',af:'本部',sq:'冬島隊',rk:'A',ro:'tr',cap:1,ad:1,f:1}],
+['当真 勇','とうまいさみ',{g:'m',af:'本部',sq:'冬島隊',rk:'A',ro:'sn',ad:0,f:2}],
+['真木 理佐','まきりさ',{g:'f',af:'本部',sq:'冬島隊',rk:'A',ro:'op',f:1}],
+['風間 蒼也','かざまそうや',{g:'m',af:'本部',sq:'風間隊',rk:'A',ro:'at',cap:1,se:0,ad:1,f:2}],
+['歌川 遼','うたがわりょう',{g:'m',af:'本部',sq:'風間隊',rk:'A',ro:'ar',mr:['at'],art:'cross',ad:0,f:1}],
+['菊地原 士郎','きくちはらしろう',{g:'m',af:'本部',sq:'風間隊',rk:'A',ro:'at',se:1,ad:0,f:2}],
+['三上 歌歩','みかみかほ',{g:'f',af:'本部',sq:'風間隊',rk:'A',ro:'op',ad:0,f:1}],
+['草壁 早紀','くさかべさき',{g:'f',af:'本部',sq:'草壁隊',rk:'A',ro:'op',cap:1,f:1}],
+['佐伯 竜司','さえきりゅうじ',{g:'m',af:'本部',sq:'草壁隊',rk:'A',ro:'ar',mr:['at'],art:'cross',f:1}],
+['里見 一馬','さとみかずま',{g:'m',af:'本部',sq:'草壁隊',rk:'A',ro:'gu',f:1}],
+['宇野 隼人','うのはやと',{g:'m',af:'本部',sq:'草壁隊',rk:'A',ro:'sn',f:1}],
+['緑川 駿','みどりかわしゅん',{g:'m',af:'本部',sq:'草壁隊',rk:'A',ro:'at',ad:0,f:2}],
+['嵐山 准','あらしやまじゅん',{g:'m',af:'本部',sq:'嵐山隊',rk:'A',ro:'ar',mr:['gu'],art:'mid',cap:1,se:0,ad:0,f:2}],
+['時枝 充','ときえだみつる',{g:'m',af:'本部',sq:'嵐山隊',rk:'A',ro:'ar',mr:['gu'],art:'mid',ad:0,f:1}],
+['木虎 藍','きとらあい',{g:'f',af:'本部',sq:'嵐山隊',rk:'A',ro:'ar',mr:['at'],art:'cross',se:0,ad:0,f:2}],
+['佐鳥 賢','さとりけん',{g:'m',af:'本部',sq:'嵐山隊',rk:'A',ro:'sn',ad:0,f:1}],
+['綾辻 遥','あやつじはるか',{g:'f',af:'本部',sq:'嵐山隊',rk:'A',ro:'op',ad:0,f:1}],
+['加古 望','かこのぞみ',{g:'f',af:'本部',sq:'加古隊',sqx:{'東隊':'p','第一期東隊':'p'},rk:'A',ro:'sh',cap:1,ad:1,f:1}],
+['黒江 双葉','くろえふたば',{g:'f',af:'本部',sq:'加古隊',rk:'A',ro:'at',ad:0,f:1}],
+['喜多川 真衣','きたがわまい',{g:'f',af:'本部',sq:'加古隊',rk:'A',ro:'tr',f:1}],
+['小早川 杏','こばやかわあん',{g:'f',af:'本部',sq:'加古隊',rk:'A',ro:'op',f:1}],
+['三輪 秀次','みわしゅうじ',{g:'m',af:'本部',bt:'p',sq:'三輪隊',sqx:{'東隊':'p','第一期東隊':'p'},rk:'A',ro:'ar',mr:['at'],art:'cross',cap:1,se:0,ad:0,f:2}],
+['米屋 陽介','よねやようすけ',{g:'m',af:'本部',sq:'三輪隊',rk:'A',ro:'at',se:0,ad:0,f:2}],
+['奈良坂 透','ならさかとおる',{g:'m',af:'本部',sq:'三輪隊',rk:'A',ro:'sn',ad:0,f:1}],
+['古寺 章平','こでらしょうへい',{g:'m',af:'本部',sq:'三輪隊',rk:'A',ro:'sn',gl:1,ad:0,f:1}],
+['月見 蓮','つきみれん',{g:'f',af:'本部',sq:'三輪隊',sqx:{'第一期東隊':'p'},rk:'A',ro:'op',f:1}],
+['片桐 隆明','かたぎりたかあき',{g:'m',af:'本部',sq:'片桐隊',sqx:{'東隊':'p','第二期東隊':'p'},rk:'A',ro:'gu',cap:1,f:1}],
+['一条 雪丸','いちじょうゆきまる',{g:'m',af:'本部',sq:'片桐隊',sqx:{'東隊':'p','第二期東隊':'p'},rk:'A',ro:'at',f:1}],
+['桃園 藤一郎','ももぞのとういちろう',{g:'m',af:'本部',sq:'片桐隊',rk:'A',ro:'sn',f:1}],
+['尼倉 亜澄','あまくらあすみ',{g:'f',af:'本部',sq:'片桐隊',rk:'A',ro:'sp',f:1}],
+['結束 夏凛','ゆいつかかりん',{g:'f',af:'本部',sq:'片桐隊',sqx:{'第二期東隊':'p'},rk:'A',ro:'op',f:1}],
+// ---- B級（ランク戦の順位順）
+['二宮 匡貴','にのみやまさたか',{g:'m',af:'本部',sq:'二宮隊',sqx:{'東隊':'p','第一期東隊':'p'},rk:'B',ro:'sh',cap:1,se:0,ad:1,f:2}],
+['辻 新之助','つじしんのすけ',{g:'m',af:'本部',sq:'二宮隊',rk:'B',ro:'at',f:1}],
+['犬飼 澄晴','いぬかいすみはる',{g:'m',af:'本部',sq:'二宮隊',rk:'B',ro:'gu',f:1}],
+['氷見 亜季','ひやみあき',{g:'f',af:'本部',sq:'二宮隊',rk:'B',ro:'op',f:1}],
+['鳩原 未来','はとはらみらい',{g:'f',af:'本部',sq:'二宮隊',sqv:'p',rk:'B',rkv:'p',ro:'sn',f:2}],
+['影浦 雅人','かげうらまさと',{g:'m',af:'本部',sq:'影浦隊',rk:'B',ro:'at',cap:1,se:1,ad:0,f:2}],
+['北添 尋','きたぞえひろ',{g:'m',af:'本部',sq:'影浦隊',rk:'B',ro:'gu',f:1}],
+['絵馬 ユズル','えまゆずる',{g:'m',af:'本部',sq:'影浦隊',rk:'B',ro:'sn',ad:0,f:1}],
+['仁礼 光','にれひかり',{g:'f',af:'本部',sq:'影浦隊',rk:'B',ro:'op',f:1}],
+['生駒 達人','いこまたつひと',{g:'m',af:'本部',sq:'生駒隊',rk:'B',ro:'at',cap:1,f:2}],
+['水上 敏志','みずかみさとし',{g:'m',af:'本部',sq:'生駒隊',rk:'B',ro:'sh',f:1}],
+['隠岐 孝二','おきこうじ',{g:'m',af:'本部',sq:'生駒隊',rk:'B',ro:'sn',f:1}],
+['南沢 海','みなみさわかい',{g:'m',af:'本部',sq:'生駒隊',rk:'B',ro:'at',f:1}],
+['細井 真織','ほそいまおり',{g:'f',af:'本部',sq:'生駒隊',rk:'B',ro:'op',f:1}],
+['王子 一彰','おうじかずあき',{g:'m',af:'本部',sq:'王子隊',sqx:{'弓場隊':'p'},rk:'B',ro:'at',cap:1,f:1}],
+['蔵内 和紀','くらうちかずき',{g:'m',af:'本部',sq:'王子隊',sqx:{'弓場隊':'p'},rk:'B',ro:'sh',f:1}],
+['樫尾 由多嘉','かしおゆたか',{g:'m',af:'本部',sq:'王子隊',rk:'B',ro:'at',f:1}],
+['橘高 羽矢','きったかはや',{g:'f',af:'本部',sq:'王子隊',rk:'B',ro:'op',f:1}],
+['東 春秋','あずまはるあき',{g:'m',af:'本部',sq:'東隊',sqx:{'第一期東隊':1,'第二期東隊':1},rk:'B',ro:'sn',cap:1,se:0,ad:1,f:2}],
+['小荒井 登','こあらいのぼる',{g:'m',af:'本部',sq:'東隊',rk:'B',ro:'at',f:1}],
+['奥寺 常幸','おくでらつねゆき',{g:'m',af:'本部',sq:'東隊',rk:'B',ro:'at',f:1}],
+['人見 摩子','ひとみまこ',{g:'f',af:'本部',sq:'東隊',rk:'B',ro:'op',f:1}],
+['那須 玲','なすれい',{g:'f',af:'本部',sq:'那須隊',rk:'B',ro:'sh',cap:1,se:0,ad:0,f:2}],
+['熊谷 友子','くまがいゆうこ',{g:'f',af:'本部',sq:'那須隊',rk:'B',ro:'at',ad:0,f:1}],
+['日浦 茜','ひうらあかね',{g:'f',af:'本部',sq:'那須隊',sqv:'p',rk:'B',rkv:'p',ro:'sn',ad:0,f:1}],
+['志岐 小夜子','しきさよこ',{g:'f',af:'本部',sq:'那須隊',rk:'B',ro:'op',f:1}],
+['弓場 拓磨','ゆばたくま',{g:'m',af:'本部',sq:'弓場隊',rk:'B',ro:'gu',cap:1,f:1}],
+['帯島 ユカリ','おびしまゆかり',{g:'f',af:'本部',sq:'弓場隊',rk:'B',ro:'ar',mr:['at'],art:'cross',ad:0,f:1}],
+['外岡 一斗','とのおかかずと',{g:'m',af:'本部',sq:'弓場隊',rk:'B',ro:'sn',f:1}],
+['藤丸 のの','ふじまるのの',{g:'f',af:'本部',sq:'弓場隊',rk:'B',ro:'op',f:1}],
+['神田 忠臣','かんだただおみ',{g:'m',af:'本部',sq:'弓場隊',sqv:'p',rk:'B',rkv:'p',ro:'ar',mr:['gu'],art:'mid',civ:'p',bd:'p',f:1}],
+['来馬 辰也','くるまたつや',{g:'m',af:'鈴鳴',sq:'鈴鳴第一',rk:'B',ro:'gu',cap:1,f:1}],
+['村上 鋼','むらかみこう',{g:'m',af:'鈴鳴',sq:'鈴鳴第一',rk:'B',ro:'at',se:1,ad:0,f:2}],
+['別役 太一','べつやくたいち',{g:'m',af:'鈴鳴',sq:'鈴鳴第一',rk:'B',ro:'sn',ad:0,f:1}],
+['今 結花','こんゆか',{g:'f',af:'鈴鳴',sq:'鈴鳴第一',rk:'B',ro:'op',f:1}],
+['荒船 哲次','あらふねてつじ',{g:'m',af:'本部',sq:'荒船隊',rk:'B',ro:'sn',mr:['at'],cap:1,ad:0,f:1}],
+['穂刈 篤','ほかりあつし',{g:'m',af:'本部',sq:'荒船隊',rk:'B',ro:'sn',f:1}],
+['半崎 義人','はんざきよしと',{g:'m',af:'本部',sq:'荒船隊',rk:'B',ro:'sn',f:1}],
+['加賀美 倫','かがみりん',{g:'f',af:'本部',sq:'荒船隊',rk:'B',ro:'op',f:1}],
+['香取 葉子','かとりようこ',{g:'f',af:'本部',sq:'香取隊',rk:'B',ro:'ar',mr:['at'],art:'cross',cap:1,ad:0,f:1}],
+['若村 麓郎','わかむらろくろう',{g:'m',af:'本部',sq:'香取隊',rk:'B',ro:'gu',f:1}],
+['三浦 雄太','みうらゆうた',{g:'m',af:'本部',sq:'香取隊',rk:'B',ro:'at',f:1}],
+['染井 華','そめいはな',{g:'f',af:'本部',sq:'香取隊',rk:'B',ro:'op',f:1}],
+['諏訪 洸太郎','すわこうたろう',{g:'m',af:'本部',sq:'諏訪隊',rk:'B',ro:'gu',cap:1,ad:1,f:1}],
+['堤 大地','つつみだいち',{g:'m',af:'本部',sq:'諏訪隊',rk:'B',ro:'gu',ad:1,f:1}],
+['笹森 日佐人','ささもりひさと',{g:'m',af:'本部',sq:'諏訪隊',rk:'B',ro:'at',ad:0,f:1}],
+['小佐野 瑠衣','おさのるい',{g:'f',af:'本部',sq:'諏訪隊',rk:'B',ro:'op',f:1}],
+['柿崎 国治','かきざきくにはる',{g:'m',af:'本部',sq:'柿崎隊',sqx:{'嵐山隊':'p'},rk:'B',ro:'ar',mr:['gu'],art:'mid',cap:1,f:1}],
+['照屋 文香','てるやふみか',{g:'f',af:'本部',sq:'柿崎隊',rk:'B',ro:'ar',mr:['at'],art:'cross',ad:0,f:1}],
+['巴 虎太郎','ともえこたろう',{g:'m',af:'本部',sq:'柿崎隊',rk:'B',ad:0,f:1}],
+['宇井 真登華','ういまどか',{g:'f',af:'本部',sq:'柿崎隊',rk:'B',ro:'op',f:1}],
+['漆間 恒','うるしまわたる',{g:'m',af:'本部',sq:'漆間隊',rk:'B',ro:'gu',cap:1,f:1}],
+['六田 梨香','ろくたりか',{g:'f',af:'本部',sq:'漆間隊',rk:'B',ro:'op',f:1}],
+['海老名 貴大','えびなたかひろ',{g:'m',af:'本部',sq:'海老名隊',rk:'B',ro:'ar',mr:['gu'],art:'mid',cap:1,pic:0,f:1}],
+['乙川 由紀人','おとがわゆきと',{g:'m',af:'本部',sq:'海老名隊',rk:'B',ro:'sn',pic:0,f:1}],
+['茂手木 翔','もてぎしょう',{g:'m',af:'本部',sq:'海老名隊',rk:'B',ro:'at',pic:0,f:1}],
+['武富 桜子','たけとみさくらこ',{g:'f',af:'本部',sq:'海老名隊',rk:'B',ro:'op',f:1}],
+['常盤 守','ときわまもる',{g:'m',af:'本部',sq:'常盤隊',rk:'B',ro:'at',cap:1,pic:0,f:1}],
+['斉藤 鴇哉','さいとうときや',{g:'m',af:'本部',sq:'常盤隊',rk:'B',ro:'sn',pic:0,f:1}],
+['宇都宮 和歌','うつのみやわか',{af:'本部',sq:'常盤隊',rk:'B',ro:'gu',pic:0,f:1}],
+['計良 佳伸','けらよしのぶ',{g:'m',af:'本部',sq:'常盤隊',rk:'B',ro:'at',pic:0,f:1}],
+['七尾 葉月','ななおはづき',{g:'f',af:'本部',sq:'常盤隊',rk:'B',ro:'op',pic:0,f:1}],
+['早川 悟','はやかわさとる',{g:'m',af:'本部',sq:'早川隊',rk:'B',ro:'ar',mr:['at'],art:'cross',cap:1,f:1}],
+['船橋 了午','ふなばしりょうご',{g:'m',af:'本部',sq:'早川隊',rk:'B',ro:'gu',f:1}],
+['丸井 星司','まるいせいじ',{g:'m',af:'本部',sq:'早川隊',rk:'B',ro:'gu',f:1}],
+['田屋 麻美','たやあさみ',{g:'f',af:'本部',sq:'早川隊',rk:'B',ro:'op',f:1}],
+['松代 仁','まつしろひとし',{g:'m',af:'本部',sq:'松代隊',rk:'B',ro:'gu',cap:1,pic:0,f:1}],
+['箱田 正邦','はこだまさくに',{g:'m',af:'本部',sq:'松代隊',rk:'B',ro:'tr',pic:0,f:1}],
+['土崎 祐也','つちさきゆうや',{g:'m',af:'本部',sq:'松代隊',rk:'B',ro:'at',pic:0,f:1}],
+['羽鳥 歩','はとりあゆむ',{af:'本部',sq:'松代隊',rk:'B',ro:'op',pic:0,f:1}],
+['茶野 真','ちゃのまこと',{g:'m',af:'本部',sq:'茶野隊',rk:'B',ro:'gu',cap:1,f:1}],
+['藤沢 樹','ふじさわいつき',{g:'m',af:'本部',sq:'茶野隊',rk:'B',ro:'gu',f:1}],
+['十倉 恵','とくらめぐみ',{g:'f',af:'本部',sq:'茶野隊',rk:'B',ro:'op',pic:0,f:1}],
+['吉里 雄一郎','よしざとゆういちろう',{g:'m',af:'本部',sq:'吉里隊',rk:'B',ro:'gu',cap:1,f:1}],
+['北添 秀高','きたぞえひでたか',{g:'m',af:'本部',sq:'吉里隊',rk:'B',ro:'ar',mr:['gu'],art:'mid',f:1}],
+['月見 花緒','つきみはなお',{g:'f',af:'本部',sq:'吉里隊',rk:'B',ro:'at',f:1}],
+['朝霧 あすか','あさぎりあすか',{af:'本部',sq:'吉里隊',rk:'B',ro:'op',pic:0,f:1}],
+['間宮 桂三','まみやけいぞう',{g:'m',af:'本部',sq:'間宮隊',rk:'B',ro:'sh',cap:1,f:1}],
+['鯉沼 三弥','こいぬまみつや',{g:'m',af:'本部',sq:'間宮隊',rk:'B',ro:'sh',f:1}],
+['秦 稔','はたみのる',{g:'m',af:'本部',sq:'間宮隊',rk:'B',ro:'sh',f:1}],
+['楠本 葵','くすもとあおい',{af:'本部',sq:'間宮隊',rk:'B',ro:'op',pic:0,f:1}],
+// ---- C級
+['夏目 出穂','なつめいずほ',{g:'f',af:'本部',rk:'C',ro:'sn',ad:0,f:1}],
+['甲田 照輝','こうだてるてる',{g:'m',af:'本部',sq:'甲田隊',rk:'C',ro:'sh',cap:1,ad:0,f:1}],
+['早乙女 文史','さおとめふみふみ',{g:'m',af:'本部',sq:'甲田隊',rk:'C',ro:'sh',ad:0,f:1}],
+['丙 秀英','ひのえひでひで',{g:'m',af:'本部',sq:'甲田隊',rk:'C',ro:'at',ad:0,f:1}],
+// ---- 旧ボーダー関係者
+['最上 宗一','もがみそういち',{g:'m',rk:'なし',old:1,dead:1,ad:1,bd:'p',f:2}],
+['空閑 有吾','くがゆうご',{g:'m',rk:'なし',old:1,dead:1,ad:1,bd:'p',fam:'p',f:2}],
+['風間 進','かざましん',{g:'m',rk:'なし',old:1,dead:1,ad:1,bd:'p',fam:'p',f:1}],
+['梅咲 鉄弥','うめさきてつや',{g:'m',rk:'なし',old:1,dead:1,bd:'p',pic:null,f:1}],
+['相馬 健悟','そうまけんご',{g:'m',rk:'なし',old:1,dead:1,bd:'p',pic:null,f:1}],
+['甲斐 学','かいまなぶ',{g:'m',rk:'なし',old:1,dead:1,bd:'p',pic:null,f:1}],
+['平良 響','たいらひびき',{g:'m',rk:'なし',old:1,dead:1,bd:'p',pic:null,f:1}],
+['行方 楓','なめかたかえで',{g:'f',rk:'なし',old:1,dead:1,bd:'p',pic:null,f:1}],
+['千尋 麟太郎','ちひろりんたろう',{g:'m',rk:'なし',old:1,dead:1,bd:'p',pic:null,f:1}],
+['鈴村 基紀','すずむらもとき',{g:'m',rk:'なし',old:1,dead:1,bd:'p',pic:null,f:1}],
+['脇坂 イブキ','わきさかいぶき',{g:'m',rk:'なし',old:1,dead:1,bd:'p',pic:null,f:1}],
+['九條 真都','くじょうまと',{g:'f',rk:'なし',old:'p',civ:'p',bd:'p',f:1}],
+// ---- 一般人
+['三雲 香澄','みくもかすみ',{g:'f',rk:'なし',civ:1,fam:1,ad:1,f:1}],
+['雨取 麟児','あまとりりんじ',{g:'m',rk:'なし',civ:1,fam:1,f:2}],
+['春川 青葉','はるかわあおば',{g:'f',rk:'なし',civ:1,dead:null,ad:0,f:1}],
+['水沼先生','みずぬませんせい',{g:'f',rk:'なし',civ:1,sch:1,ad:1,al2:['水沼'],f:1}],
+['森林先生','もりばやしせんせい',{g:'m',rk:'なし',civ:1,sch:1,ad:1,al2:['森林'],f:1}],
+['一ノ瀬さん','いちのせさん',{g:'f',rk:'なし',civ:1,sch:1,ad:0,al2:['一ノ瀬'],f:1}],
+['二ツ木さん','ふたつぎさん',{g:'f',rk:'なし',civ:1,sch:1,ad:0,al2:['二ツ木'],f:1}],
+['三好くん','みよしくん',{g:'m',rk:'なし',civ:1,sch:1,ad:0,al2:['三好'],f:1}],
+['四谷くん','よつやくん',{g:'m',rk:'なし',civ:1,sch:1,ad:0,al2:['四谷'],f:1}],
+['嵐山 副','あらしやまふく',{g:'m',rk:'なし',civ:1,fam:1,ad:0,f:1}],
+['嵐山 佐補','あらしやまさほ',{g:'f',rk:'なし',civ:1,fam:1,ad:0,f:1}],
+['日浦 祥真','ひうらしょうま',{g:'m',rk:'なし',civ:1,fam:1,f:1}],
+['荒船 哲弥','あらふねてつや',{g:'m',rk:'なし',civ:1,fam:1,ad:1,f:1}],
+['辻 遼太郎','つじりょうたろう',{g:'m',rk:'なし',civ:1,fam:1,f:1}],
+['辻 奏平','つじそうへい',{g:'m',rk:'なし',civ:1,fam:1,f:1}],
+['犬飼 奏','いぬかいかなで',{g:'f',rk:'なし',civ:1,fam:1,f:1}],
+['犬飼 明里','いぬかいあかり',{g:'f',rk:'なし',civ:1,fam:1,f:1}],
+// ---- 近界民
+['ハイレイン','はいれいん',{g:'m',rk:'なし',nb:1,co:'アフト',cap:'p',bt:1,ad:1,f:2}],
+['ランバネイン','らんばねいん',{g:'m',rk:'なし',nb:1,co:'アフト',bt:0,ad:1,f:1}],
+['ヴィザ','ゔぃざ',{g:'m',rk:'なし',nb:1,co:'アフト',bt:1,ad:1,f:2}],
+['エネドラ','えねどら',{g:'m',rk:'なし',nb:1,co:'アフト',bt:1,dead:1,f:2}],
+['ミラ','みら',{g:'f',rk:'なし',nb:1,co:'アフト',bt:1,ad:1,f:1}],
+['ガトリン','がとりん',{g:'m',rk:'なし',nb:1,co:'ガロプラ',cap:'p',bt:0,ad:1,f:1}],
+['ウェン・ソー','うぇんそー',{g:'f',rk:'なし',nb:1,co:'ガロプラ',bt:0,f:1}],
+['レギンデッツ','れぎんでっつ',{g:'m',rk:'なし',nb:1,co:'ガロプラ',bt:0,f:1}],
+['コスケロ','こすけろ',{g:'m',rk:'なし',nb:1,co:'ガロプラ',bt:0,f:1}],
+['ヨミ','よみ',{g:'m',rk:'なし',nb:1,co:'ガロプラ',ro:'op',f:1}],
+['ラタリコフ','らたりこふ',{g:'m',rk:'なし',nb:1,co:'ガロプラ',bt:0,al2:['オルカーン・マーダック','オルカーン','おるかーんまーだっく'],f:1}],
+['忍田 瑠花','しのだるか',{g:'f',af:'本部',rk:'なし',nb:1,f:1}]
+];
+const CH=D.map(([full,k,o])=>{const n=full.replace(' ','');const p=full.split(' ');const al=[n,k,...(o.al2||[])];if(p.length>1){al.push(p[0]);if(p[1].length>1)al.push(p[1])}if(n.includes('・'))al.push(n.split('・')[0]);return Object.assign({n,k,al},o)});
+const byName=n=>CH.find(c=>c.n===n)||null;
+const REL=[['木崎レイジ','烏丸京介'],['烏丸京介','三雲修'],['烏丸京介','木虎藍'],['小南桐絵','空閑遊真'],
+['東春秋','鳩原未来'],['鳩原未来','絵馬ユズル'],['東春秋','当真勇'],['東春秋','奈良坂透'],['奈良坂透','日浦茜'],['奈良坂透','古寺章平'],['東春秋','木崎レイジ'],['東春秋','月見蓮'],
+['忍田真史','太刀川慶'],['林藤匠','風間蒼也'],['荒船哲次','村上鋼'],
+['出水公平','二宮匡貴'],['出水公平','唯我尊'],['犬飼澄晴','若村麓郎'],['弓場拓磨','里見一馬'],['月見蓮','太刀川慶'],['月見蓮','古寺章平'],['嵐山隊','三雲修']];
+const TRG={"忍田真史":[["弧月","x",1],["旋空","x",1],["シールド","x",1]],"林藤匠":[["変則型トリガー","x",1]],"沢村響子":[],"寺島雷蔵":[["レイガスト","x",1],["スラスター","x",1],["弧月","x","p"]],"ミカエル・クローニン":[["変則型トリガー","x",1],["酒袋","x",1,"","","フェンガーリ"]],"天羽月彦":[],"太刀川慶":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["グラスホッパー","m",1],["弧月","s",1],["旋空","s",1],["シールド","s",1],["バッグワーム","s",1]],"出水公平":[["アステロイド","m",1],["メテオラ","m",1],["バッグワーム","m",1],["シールド","m",1],["アステロイド","s",1],["バイパー","s",1],["ハウンド","s",1],["シールド","s",1]],"唯我尊":[["アステロイド","m",1,"拳銃"],["カメレオン","m",1],["シールド","m",1],["アステロイド","s",1,"拳銃"],["シールド","s",1],["バッグワーム","s",1]],"冬島慎次":[["スイッチボックス","m",1],["カメレオン","m",1],["シールド","m",1],["バッグワームタグ","s",1]],"当真勇":[["イーグレット","m",1],["シールド","m",1],["バッグワーム","s",1],["シールド","s",1]],"風間蒼也":[["スコーピオン","m",1],["シールド","m",1],["スコーピオン","s",1],["カメレオン","s",1],["シールド","s",1],["バッグワーム","s",1]],"歌川遼":[["スコーピオン","m",1],["メテオラ","m",1],["シールド","m",1],["アステロイド","m",1],["スコーピオン","s",1],["カメレオン","s",1],["シールド","s",1],["バッグワーム","s",1]],"菊地原士郎":[["スコーピオン","m",1],["シールド","m",1],["スコーピオン","s",1],["カメレオン","s",1],["シールド","s",1],["バッグワーム","s",1]],"佐伯竜司":[["弧月","m",1],["エスクード","m",1],["シールド","m",1],["旋空","m",1],["アステロイド","s",1,"突撃銃"],["エスクード","s",1],["シールド","s",1],["バッグワーム","s",1]],"里見一馬":[["アステロイド","m",1,"突撃銃"],["ハウンド","m",1,"突撃銃"],["シールド","m",1],["アステロイド","s",1,"拳銃"],["シールド","s",1],["バッグワーム","s",1]],"宇野隼人":[["ライトニング","m",1],["イーグレット","m",1],["シールド","m",1],["バッグワーム","s",1],["サイレンサー","s",1],["シールド","s",1]],"緑川駿":[["スコーピオン","m",1],["グラスホッパー","m",1],["シールド","m",1],["スコーピオン","s",1],["グラスホッパー","s",1],["シールド","s",1],["バッグワーム","s",1]],"嵐山准":[["アステロイド","m",1,"突撃銃"],["メテオラ","m",1,"突撃銃"],["シールド","m",1],["スコーピオン","s",1],["テレポーター","s",1,"","試作"],["シールド","s",1],["バッグワーム","s",1]],"木虎藍":[["アステロイド","m",1,"拳銃"],["スパイダー","m",1,"拳銃","改"],["シールド","m",1],["スコーピオン","s",1,"","改"],["シールド","s",1],["バッグワーム","s",1]],"時枝充":[["アステロイド","m",1,"突撃銃"],["メテオラ","m",1,"突撃銃"],["シールド","m",1],["スコーピオン","s",1],["テレポーター","s",1,"","試作"],["シールド","s",1],["バッグワーム","s",1]],"佐鳥賢":[["イーグレット","m",1],["シールド","m",1],["イーグレット","s",1],["シールド","s",1],["バッグワーム","s",1]],"加古望":[["スコーピオン","m",1],["タイマー","m",1,"","試作"],["シールド","m",1],["バッグワーム","m",1],["ハウンド","s",1,"","改"],["アステロイド","s",1],["シールド","s",1],["テレポーター","s",1,"","試作"]],"黒江双葉":[["弧月","m",1],["魔光","m",1,"","試作"],["シールド","m",1],["旋空","m",1],["韋駄天","s",1,"","試作"],["シールド","s",1],["バッグワーム","s",1]],"喜多川真衣":[["スイッチボックス","m",1],["カメレオン","m",1],["シールド","m",1],["バッグワームタグ","s",1]],"三輪秀次":[["弧月","m",1],["シールド","m",1],["バッグワーム","m",1],["アステロイド","s",1,"拳銃"],["バイパー","s",1,"拳銃"],["シールド","s",1],["鉛弾","s",1,"","改"],["風刃","x","p"]],"米屋陽介":[["弧月","m",1,"槍","改"],["幻踊","m",1],["シールド","m",1],["旋空","m",1],["シールド","s",1],["バッグワーム","s",1]],"奈良坂透":[["イーグレット","m",1],["アイビス","m",1],["シールド","m",1],["ライトニング","m",1],["バッグワーム","s",1],["シールド","s",1]],"古寺章平":[["イーグレット","m",1],["アイビス","m",1],["シールド","m",1],["ライトニング","m",1],["バッグワーム","s",1],["シールド","s",1]],"片桐隆明":[["アステロイド","m",1,"突撃銃"],["メテオラ","m",1,"突撃銃"],["シールド","m",1],["イーグレット","m",1],["バッグワーム","s",1],["ダミービーコン","s",1,"","試作"],["シールド","s",1],["スパイダー","s",1]],"一条雪丸":[["レイガスト","m",1],["スラスター","m",1,"","改"],["シールド","m",1],["レイガスト","s",1],["スラスター","s",1,"","改"],["シールド","s",1],["バッグワーム","s",1]],"桃園藤一郎":[["イーグレット","m",1],["アイビス","m",1],["シールド","m",1],["バッグワーム","s",1],["シールド","s",1]],"尼倉亜澄":[["強化レーダー","m",1],["テレポーター","m",1,"","試作"],["シールド","m",1],["ダミービーコン","m",1,"","試作"],["バッグワームタグ","s",1]],"木崎レイジ":[["レイガスト","m",1],["スラスター","m",1],["シールド","m",1],["メテオラ","m",1],["アステロイド","m",1,"機関砲"],["バッグワーム","m",1],["レイガスト","s",1],["スラスター","s",1],["シールド","s",1],["アステロイド","s",1,"突撃銃"],["ハウンド","s",1,"突撃銃"],["スパイダー","s",1],["フルアームズ","s",1,"","試作"]],"小南桐絵":[["双月","m",1],["メテオラ","m",1],["シールド","m",1],["コネクター","m",1,"","試作"],["双月","s",1],["メテオラ","s",1],["シールド","s",1],["バッグワーム","s",1]],"烏丸京介":[["弧月","m",1],["アステロイド","m",1,"突撃銃"],["バイパー","m",1,"突撃銃"],["シールド","m",1],["エスクード","s",1],["ガイスト","s",1,"","試作"],["バッグワーム","s",1]],"迅悠一":[["スコーピオン","m",1],["エスクード","m",1],["シールド","m",1],["スコーピオン","s",1],["エスクード","s",1],["シールド","s",1],["バッグワーム","s",1],["風刃","x","p"]],"二宮匡貴":[["アステロイド","m",1],["ハウンド","m",1],["シールド","m",1],["メテオラ","m",1],["アステロイド","s",1],["ハウンド","s",1],["シールド","s",1],["バッグワーム","s",1]],"犬飼澄晴":[["アステロイド","m",1,"突撃銃"],["ハウンド","m",1,"突撃銃"],["シールド","m",1],["ハウンド","s",1],["スコーピオン","s",1],["シールド","s",1],["バッグワーム","s",1]],"辻新之助":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["シールド","s",1],["バッグワーム","s",1]],"鳩原未来":[["イーグレット","m",1],["アイビス","m",1],["シールド","m",1],["スパイダー","m",1],["バッグワーム","s",1],["シールド","s",1]],"三雲修":[["レイガスト","m",1],["スラスター","m",1],["スパイダー","m",1],["アステロイド","s",1],["シールド","s",1],["バッグワーム","s",1]],"空閑遊真":[["スコーピオン","m",1],["グラスホッパー","m",1],["シールド","m",1],["スコーピオン","s",1],["グラスホッパー","s",1],["シールド","s",1],["バッグワーム","s",1]],"雨取千佳":[["アイビス","m",1],["イーグレット","m",1],["シールド","m",1],["ライトニング","m",1],["バッグワーム","s",1],["シールド","s",1],["鉛弾","s",1]],"ヒュース・クローニン":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["バイパー","s",1],["エスクード","s",1],["シールド","s",1],["バッグワーム","s",1],["蝶の盾","x","p","","","ランビリス"]],"影浦雅人":[["スコーピオン","m",1],["シールド","m",1],["スコーピオン","s",1],["シールド","s",1],["バッグワーム","s",1]],"北添尋":[["メテオラ","m",1,"擲弾銃"],["アステロイド","m",1,"突撃銃"],["シールド","m",1],["メテオラ","s",1,"擲弾銃"],["シールド","s",1],["バッグワーム","s",1]],"絵馬ユズル":[["アイビス","m",1],["イーグレット","m",1],["シールド","m",1],["ライトニング","m",1],["バッグワーム","s",1],["シールド","s",1]],"生駒達人":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["シールド","s",1],["バッグワーム","s",1]],"水上敏志":[["アステロイド","m",1],["メテオラ","m",1],["シールド","m",1],["アステロイド","s",1],["ハウンド","s",1],["シールド","s",1],["バッグワーム","s",1]],"隠岐孝二":[["イーグレット","m",1],["ライトニング","m",1],["シールド","m",1],["グラスホッパー","m",1],["バッグワーム","s",1],["シールド","s",1]],"南沢海":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["グラスホッパー","s",1],["シールド","s",1],["バッグワーム","s",1]],"王子一彰":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["スコーピオン","s",1],["ハウンド","s",1],["シールド","s",1],["バッグワーム","s",1]],"蔵内和紀":[["ハウンド","m",1],["アステロイド","m",1],["シールド","m",1],["メテオラ","m",1],["ハウンド","s",1],["シールド","s",1],["バッグワーム","s",1]],"樫尾由多嘉":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["グラスホッパー","s",1],["ハウンド","s",1],["シールド","s",1],["バッグワーム","s",1]],"東春秋":[["アイビス","m",1],["イーグレット","m",1],["シールド","m",1],["ライトニング","m",1],["バッグワーム","s",1],["ダミービーコン","s",1,"","試作"],["シールド","s",1]],"小荒井登":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["グラスホッパー","m",1],["シールド","s",1],["バッグワーム","s",1]],"奥寺常幸":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["グラスホッパー","m",1],["シールド","s",1],["バッグワーム","s",1]],"那須玲":[["バイパー","m",1],["アステロイド","m",1],["シールド","m",1],["メテオラ","m",1],["バイパー","s",1],["シールド","s",1],["バッグワーム","s",1]],"熊谷友子":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["メテオラ","s",1],["シールド","s",1],["バッグワーム","s",1]],"日浦茜":[["イーグレット","m",1],["アイビス","m",1],["シールド","m",1],["ライトニング","m",1],["バッグワーム","s",1],["シールド","s",1],["メテオラ","s",1]],"弓場拓磨":[["アステロイド","m",1,"拳銃"],["バイパー","m",1,"拳銃"],["シールド","m",1],["アステロイド","s",1,"拳銃"],["バイパー","s",1,"拳銃"],["シールド","s",1],["バッグワーム","s",1]],"帯島ユカリ":[["アステロイド","m",1],["ハウンド","m",1],["シールド","m",1],["バッグワーム","m",1],["弧月","s",1],["旋空","s",1],["シールド","s",1]],"外岡一斗":[["イーグレット","m",1],["アイビス","m",1],["シールド","m",1],["ライトニング","m",1],["バッグワーム","s",1],["シールド","s",1]],"神田忠臣":[],"来馬辰也":[["アステロイド","m",1,"突撃銃"],["ハウンド","m",1,"突撃銃"],["シールド","m",1],["サイレンサー","s",1],["シールド","s",1],["バッグワーム","s",1]],"村上鋼":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["レイガスト","s",1],["スラスター","s",1],["シールド","s",1],["バッグワーム","s",1]],"別役太一":[["イーグレット","m",1],["アイビス","m",1],["シールド","m",1],["ライトニング","m",1],["バッグワーム","s",1],["シールド","s",1],["エスクード","x","p"]],"荒船哲次":[["イーグレット","m",1],["シールド","m",1],["弧月","m",1],["旋空","m",1],["バッグワーム","s",1],["シールド","s",1]],"穂刈篤":[["イーグレット","m",1],["シールド","m",1],["バッグワーム","s",1],["シールド","s",1]],"半崎義人":[["イーグレット","m",1],["シールド","m",1],["バッグワーム","s",1],["シールド","s",1]],"香取葉子":[["スコーピオン","m",1],["アステロイド","m",1,"拳銃"],["シールド","m",1],["グラスホッパー","m",1],["スコーピオン","s",1],["ハウンド","s",1,"拳銃"],["シールド","s",1],["バッグワーム","s",1]],"若村麓郎":[["アステロイド","m",1,"突撃銃"],["ハウンド","m",1,"突撃銃"],["シールド","m",1],["カメレオン","s",1],["シールド","s",1],["バッグワーム","s",1]],"三浦雄太":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["幻踊","m",1],["カメレオン","s",1],["シールド","s",1],["バッグワーム","s",1]],"諏訪洸太郎":[["アステロイド","m",1,"散弾銃"],["シールド","m",1],["アステロイド","s",1,"散弾銃"],["スタアメーカー","s",1],["シールド","s",1],["バッグワーム","s",1]],"堤大地":[["アステロイド","m",1,"散弾銃"],["シールド","m",1],["アステロイド","s",1,"散弾銃"],["スタアメーカー","s",1],["シールド","s",1],["バッグワーム","s",1]],"笹森日佐人":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["カメレオン","s",1],["シールド","s",1],["バッグワーム","s",1]],"柿崎国治":[["アステロイド","m",1,"突撃銃"],["メテオラ","m",1,"突撃銃"],["シールド","m",1],["弧月","s",1],["旋空","s",1],["シールド","s",1],["バッグワーム","s",1]],"照屋文香":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["アステロイド","s",1,"突撃銃"],["ハウンド","s",1,"突撃銃"],["シールド","s",1],["バッグワーム","s",1]],"巴虎太郎":[["ハウンド","m",1,"拳銃"],["アステロイド","m",1,"拳銃"],["シールド","m",1],["弧月","s",1],["ダミービーコン","s",1,"","試作"],["シールド","s",1],["バッグワーム","s",1]],"漆間恒":[["アステロイド","m",1,"突撃銃"],["カメレオン","m",1],["シールド","m",1],["ダミービーコン","m",1,"","試作"],["バッグワーム","s",1],["サイレンサー","s",1],["シールド","s",1],["メテオラ","s",1]],"海老名貴大":[["アステロイド","m",1,"突撃銃"],["メテオラ","m",1,"突撃銃"],["シールド","m",1],["弧月","s",1],["旋空","s",1],["シールド","s",1],["バッグワーム","s",1]],"乙川由紀人":[["イーグレット","m",1],["ライトニング","m",1],["シールド","m",1],["バッグワーム","s",1],["シールド","s",1]],"茂手木翔":[["スコーピオン","m",1],["シールド","m",1],["スコーピオン","s",1],["バッグワーム","s",1],["シールド","s",1],["グラスホッパー","s",1]],"常盤守":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["バッグワーム","s",1],["サイレンサー","s",1],["シールド","s",1]],"斉藤鴇哉":[["イーグレット","m",1],["ライトニング","m",1],["シールド","m",1],["バッグワーム","s",1],["サイレンサー","s",1],["シールド","s",1]],"宇都宮和歌":[["ハウンド","m",1,"突撃銃"],["アステロイド","m",1,"突撃銃"],["シールド","m",1],["バッグワーム","s",1],["サイレンサー","s",1],["シールド","s",1]],"計良佳伸":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["バッグワーム","s",1],["サイレンサー","s",1],["シールド","s",1]],"早川悟":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["アステロイド","s",1],["ハウンド","s",1],["シールド","s",1],["バッグワーム","s",1]],"船橋了午":[["アステロイド","m",1,"突撃銃"],["ハウンド","m",1,"突撃銃"],["シールド","m",1],["シールド","s",1],["バッグワーム","s",1]],"丸井星司":[["メテオラ","m",1,"擲弾銃"],["ハウンド","m",1,"突撃銃"],["シールド","m",1],["スタアメーカー","s",1],["シールド","s",1],["バッグワーム","s",1]],"松代仁":[["アステロイド","m",1,"突撃銃"],["メテオラ","m",1,"突撃銃"],["シールド","m",1],["鉛弾","s",1],["シールド","s",1],["バッグワーム","s",1]],"箱田正邦":[["スイッチボックス","m",1],["カメレオン","m",1],["シールド","m",1],["バッグワームタグ","s",1]],"土崎祐也":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["ダミービーコン","s",1,"","試作"],["シールド","s",1],["バッグワーム","s",1]],"茶野真":[["アステロイド","m",1,"拳銃"],["ハウンド","m",1,"拳銃"],["シールド","m",1],["アステロイド","s",1,"拳銃"],["バッグワーム","s",1],["シールド","s",1]],"藤沢樹":[["アステロイド","m",1,"拳銃"],["ハウンド","m",1,"拳銃"],["シールド","m",1],["アステロイド","s",1,"拳銃"],["バッグワーム","s",1],["シールド","s",1]],"吉里雄一郎":[["アステロイド","m",1,"突撃銃"],["バイパー","m",1,"突撃銃"],["シールド","m",1],["シールド","s",1],["バッグワーム","s",1]],"北添秀高":[["アステロイド","m",1,"突撃銃"],["バイパー","m",1,"突撃銃"],["シールド","m",1],["スコーピオン","s",1],["シールド","s",1],["バッグワーム","s",1]],"月見花緒":[["弧月","m",1],["旋空","m",1],["シールド","m",1],["テレポーター","s",1,"","試作"],["シールド","s",1],["バッグワーム","s",1]],"間宮桂三":[["ハウンド","m",1],["アステロイド","m",1],["シールド","m",1],["ハウンド","s",1],["バッグワーム","s",1],["シールド","s",1]],"鯉沼三弥":[["ハウンド","m",1],["アステロイド","m",1],["シールド","m",1],["ハウンド","s",1],["バッグワーム","s",1],["シールド","s",1]],"秦稔":[["ハウンド","m",1],["メテオラ","m",1],["シールド","m",1],["ハウンド","s",1],["バッグワーム","s",1],["シールド","s",1]],"夏目出穂":[["アイビス","x",1,"","訓練用"]],"ハイレイン":[["卵の冠","x",1,"","","アレクトール"]],"ミラ":[["窓の影","x",1,"","","スピラスキア"]],"ランバネイン":[["雷の羽","x",1,"","","ケリードーン"]],"ヴィザ":[["星の杖","x",1,"","","オルガノン"]],"エネドラ":[["泥の王","x",1,"","","ボルボロス"]],"ガトリン":[["処刑人","x",1,"","","バジリッサ"],["被り物","x",1,"","","カトプトロン"]],"ウェン・ソー":[["藁の兵","x",1,"","","セルヴィトラ"],["被り物","x",1,"","","カトプトロン"]],"レギンデッツ":[["剣竜","x",1,"","","テュガテール"]],"コスケロ":[["黒壁","x",1,"","","ニコキラ"]],"ラタリコフ":[["踊り手","x",1,"","","デスピニス"],["被り物","x",1,"","","カトプトロン"]],"レプリカ":[]};
+const TUS=new Set(["忍田真史", "林藤匠", "沢村響子", "寺島雷蔵", "ミカエル・クローニン", "天羽月彦", "神田忠臣", "レプリカ"]);
+const TRT={"忍田真史":"ノーマルトリガー（構成不明）、「弧月」「旋空」「シールド」の使用描写あり","林藤匠":"変則型トリガー（構成不明）、黒いキューブ型トリガーの遠隔操作描写あり","沢村響子":"（元アタッカー）ノーマルトリガー（構成不明）","寺島雷蔵":"ノーマルトリガー（構成不明）、「レイガスト（二刀流）」「スラスター」「弧月（過去に使用の言及あり）」の使用描写あり","ミカエル・クローニン":"変則型トリガー（構成不明）、「酒袋（フェンガーリ）」の使用描写あり","天羽月彦":"ノーマルトリガー（構成不明）、黒トリガー（名称不明）","太刀川慶":"メイン「弧月／旋空／シールド／グラスホッパー」サブ「弧月／旋空／シールド／バッグワーム」","出水公平":"メイン「アステロイド／メテオラ／バッグワーム／シールド」サブ「アステロイド／バイパー／ハウンド／シールド」","唯我尊":"メイン「アステロイド:拳銃／カメレオン／シールド／-」サブ「アステロイド:拳銃／-／シールド／バッグワーム」","冬島慎次":"メイン「スイッチボックス／カメレオン／シールド／-」サブ「バッグワームタグ」","当真勇":"メイン「イーグレット／シールド／-／-」サブ「バッグワーム／シールド／-／-」","風間蒼也":"メイン「スコーピオン／-／シールド／-」サブ「スコーピオン／カメレオン／シールド／バッグワーム」","歌川遼":"メイン「スコーピオン／メテオラ／シールド／アステロイド」サブ「スコーピオン／カメレオン／シールド／バッグワーム」","菊地原士郎":"メイン「スコーピオン／-／シールド／-」サブ「スコーピオン／カメレオン／シールド／バッグワーム」","佐伯竜司":"メイン「弧月／エスクード／シールド／旋空」サブ「アステロイド:突撃銃／エスクード／シールド／バッグワーム」","里見一馬":"メイン「アステロイド:突撃銃／ハウンド:突撃銃／シールド／-」サブ「アステロイド:拳銃／-／シールド／バッグワーム」","宇野隼人":"メイン「ライトニング／イーグレット／シールド／-」サブ「バッグワーム／サイレンサー／シールド／-」","緑川駿":"メイン「スコーピオン／グラスホッパー／シールド／-」サブ「スコーピオン／グラスホッパー／シールド／バッグワーム」","嵐山准":"メイン「アステロイド:突撃銃／メテオラ:突撃銃／シールド／-」サブ「スコーピオン／テレポーター（試作）／シールド／バッグワーム」","木虎藍":"メイン「アステロイド:拳銃／スパイダー（改）:拳銃／シールド／-」サブ「スコーピオン（改）／-／シールド／バッグワーム」","時枝充":"メイン「アステロイド:突撃銃／メテオラ:突撃銃／シールド／-」サブ「スコーピオン／テレポーター（試作）／シールド／バッグワーム」","佐鳥賢":"メイン「イーグレット／-／シールド／-」サブ「イーグレット／-／シールド／バッグワーム」","加古望":"メイン「スコーピオン／タイマー（試作）／シールド／バッグワーム」サブ「ハウンド（改）／アステロイド／シールド／テレポーター（試作）」","黒江双葉":"メイン「弧月／魔光（試作）／シールド／旋空」サブ「韋駄天（試作）／-／シールド／バッグワーム」","喜多川真衣":"メイン「スイッチボックス／カメレオン／シールド／-」サブ「バッグワームタグ」","三輪秀次":"メイン「弧月／-／シールド／バッグワーム」サブ「アステロイド:拳銃／バイパー:拳銃／シールド／鉛弾（改）」、黒トリガー「風刃」","米屋陽介":"メイン「弧月（改）:槍／幻踊／シールド／旋空」サブ「-／-／シールド／バッグワーム」","奈良坂透":"メイン「イーグレット／アイビス／シールド／ライトニング」サブ「バッグワーム／-／シールド／-」","古寺章平":"メイン「イーグレット／アイビス／シールド／ライトニング」サブ「バッグワーム／-／シールド／-」","片桐隆明":"メイン「アステロイド:突撃銃／メテオラ:突撃銃／シールド／イーグレット」サブ「バッグワーム／ダミービーコン（試作）／シールド／スパイダー」","一条雪丸":"メイン「レイガスト／スラスター（改）／シールド／-」サブ「レイガスト／スラスター（改）／シールド／バッグワーム」","桃園藤一郎":"メイン「イーグレット／アイビス／シールド／-」サブ「バッグワーム／-／シールド／-」","尼倉亜澄":"メイン「強化レーダー／テレポーター（試作）／シールド／ダミービーコン（試作）」サブ「バッグワームタグ」","木崎レイジ":"メイン「レイガスト／スラスター／シールド／メテオラ／アステロイド:機関砲／バッグワーム／-」サブ「レイガスト／スラスター／シールド／アステロイド:突撃銃／ハウンド:突撃銃／スパイダー／フルアームズ（試作）」","小南桐絵":"メイン「双月／メテオラ／シールド／コネクター（試作）」サブ「双月／メテオラ／シールド／バッグワーム」","烏丸京介":"メイン「弧月／アステロイド:突撃銃／バイパー:突撃銃／シールド」サブ「エスクード／ガイスト（試作）／-／バッグワーム」","迅悠一":"メイン「スコーピオン／エスクード／シールド／-」サブ「スコーピオン／エスクード／シールド／バッグワーム」、黒トリガー「風刃」","二宮匡貴":"メイン「アステロイド／ハウンド／シールド／メテオラ」サブ「アステロイド／ハウンド／シールド／バッグワーム」","犬飼澄晴":"メイン「アステロイド:突撃銃／ハウンド:突撃銃／シールド／-」サブ「ハウンド／スコーピオン／シールド／バッグワーム」","辻新之助":"メイン「弧月／旋空／シールド／-」サブ「-／-／シールド／バッグワーム」","鳩原未来":"メイン「イーグレット／アイビス／シールド／スパイダー」サブ「バッグワーム／-／シールド／-」","三雲修":"メイン「レイガスト／スラスター／-／スパイダー」サブ「アステロイド／-／シールド／バッグワーム」、「スパイダー」使用はB級ランク戦ラウンド５以後","空閑遊真":"メイン「スコーピオン／グラスホッパー／シールド／-」サブ「スコーピオン／グラスホッパー／シールド／バッグワーム」、黒トリガー（名称不明）","雨取千佳":"メイン「アイビス／イーグレット／シールド／ライトニング」サブ「バッグワーム／-／シールド／鉛弾」","ヒュース・クローニン":"メイン「弧月／旋空／シールド／-」サブ「バイパー／エスクード／シールド／バッグワーム」、アフトクラトルのトリガー「蝶の盾（ランビリス）」","影浦雅人":"メイン「スコーピオン／-／シールド／-」サブ「スコーピオン／-／シールド／バッグワーム」","北添尋":"メイン「メテオラ:擲弾銃／アステロイド:突撃銃／シールド／-」サブ「メテオラ:擲弾銃／-／シールド／バッグワーム」","絵馬ユズル":"メイン「アイビス／イーグレット／シールド／ライトニング」サブ「バッグワーム／-／シールド／-」","生駒達人":"メイン「弧月／旋空／シールド／-」サブ「-／-／シールド／バッグワーム」","水上敏志":"メイン「アステロイド／メテオラ／シールド／-」サブ「アステロイド／ハウンド／シールド／バッグワーム」","隠岐孝二":"メイン「イーグレット／ライトニング／シールド／グラスホッパー」サブ「バッグワーム／-／シールド／-」","南沢海":"メイン「弧月／旋空／シールド／-」サブ「グラスホッパー／-／シールド／バッグワーム」","王子一彰":"メイン「弧月／旋空／シールド／-」サブ「スコーピオン／ハウンド／シールド／バッグワーム」","蔵内和紀":"メイン「ハウンド／アステロイド／シールド／メテオラ」サブ「ハウンド／-／シールド／バッグワーム」","樫尾由多嘉":"メイン「弧月／旋空／シールド／-」サブ「グラスホッパー／ハウンド／シールド／バッグワーム」","東春秋":"メイン「アイビス／イーグレット／シールド／ライトニング」サブ「バッグワーム／ダミービーコン（試作）／シールド／-」","小荒井登":"メイン「弧月／旋空／シールド／グラスホッパー」サブ「-／-／シールド／バッグワーム」","奥寺常幸":"メイン「弧月／旋空／シールド／グラスホッパー」サブ「-／-／シールド／バッグワーム」","那須玲":"メイン「バイパー／アステロイド／シールド／メテオラ」サブ「バイパー／-／シールド／バッグワーム」","熊谷友子":"メイン「弧月／旋空／シールド／-」サブ「-／メテオラ／シールド／バッグワーム」","日浦茜":"メイン「イーグレット／アイビス／シールド／ライトニング」サブ「バッグワーム／-／シールド／メテオラ」","弓場拓磨":"メイン「アステロイド:拳銃／バイパー:拳銃／シールド／-」サブ「アステロイド:拳銃／バイパー:拳銃／シールド／バッグワーム」","帯島ユカリ":"メイン「アステロイド／ハウンド／シールド／バッグワーム」サブ「弧月／旋空／シールド／-」","外岡一斗":"メイン「イーグレット／アイビス／シールド／ライトニング」サブ「バッグワーム／-／シールド／-」","神田忠臣":"ノーマルトリガー（構成不明）","来馬辰也":"メイン「アステロイド:突撃銃／ハウンド:突撃銃／シールド／-」サブ「サイレンサー／-／シールド／バッグワーム」","村上鋼":"メイン「弧月／旋空／シールド／-」サブ「レイガスト／スラスター／シールド／バッグワーム」","別役太一":"メイン「イーグレット／アイビス／シールド／ライトニング」サブ「バッグワーム／-／シールド／-」、B級ランク戦ラウンド７にて「エスクード」の使用描写あり","荒船哲次":"メイン「イーグレット／シールド／弧月／旋空」サブ「バッグワーム／シールド／-／-」","穂刈篤":"メイン「イーグレット／シールド／-／-」サブ「バッグワーム／シールド／-／-」","半崎義人":"メイン「イーグレット／シールド／-／-」サブ「バッグワーム／シールド／-／-」","香取葉子":"メイン「スコーピオン／アステロイド:拳銃／シールド／グラスホッパー」サブ「スコーピオン／ハウンド:拳銃／シールド／バッグワーム」","若村麓郎":"メイン「アステロイド:突撃銃／ハウンド:突撃銃／シールド／-」サブ「カメレオン／-／シールド／バッグワーム」","三浦雄太":"メイン「弧月／旋空／シールド／幻踊」サブ「カメレオン／-／シールド／バッグワーム」","諏訪洸太郎":"メイン「アステロイド:散弾銃／-／シールド／-」サブ「アステロイド:散弾銃／スタアメーカー／シールド／バッグワーム」","堤大地":"メイン「アステロイド:散弾銃／-／シールド／-」サブ「アステロイド:散弾銃／スタアメーカー／シールド／バッグワーム」","笹森日佐人":"メイン「弧月／旋空／シールド／-」サブ「-／カメレオン／シールド／バッグワーム」","柿崎国治":"メイン「アステロイド:突撃銃／メテオラ:突撃銃／シールド／-」サブ「弧月／旋空／シールド／バッグワーム」","照屋文香":"メイン「弧月／旋空／シールド／-」サブ「アステロイド:突撃銃／ハウンド:突撃銃／シールド／バッグワーム」","巴虎太郎":"メイン「ハウンド:拳銃／アステロイド:拳銃／シールド／-」サブ「弧月／ダミービーコン（試作）／シールド／バッグワーム」","漆間恒":"メイン「アステロイド:突撃銃／カメレオン／シールド／ダミービーコン（試作）」サブ「バッグワーム／サイレンサー／シールド／メテオラ」","海老名貴大":"メイン「アステロイド:突撃銃／メテオラ:突撃銃／シールド／-」サブ「弧月／旋空／シールド／バッグワーム」","乙川由紀人":"メイン「イーグレット／ライトニング／シールド／-」サブ「バッグワーム／-／シールド／-」","茂手木翔":"メイン「スコーピオン／-／シールド／-」サブ「スコーピオン／バッグワーム／シールド／グラスホッパー」","常盤守":"メイン「弧月／旋空／シールド／-」サブ「バッグワーム／サイレンサー／シールド／-」","斉藤鴇哉":"メイン「イーグレット／ライトニング／シールド／-」サブ「バッグワーム／サイレンサー／シールド／-」","宇都宮和歌":"メイン「ハウンド:突撃銃／アステロイド:突撃銃／シールド／-」サブ「バッグワーム／サイレンサー／シールド／-」","計良佳伸":"メイン「弧月／旋空／シールド／-」サブ「バッグワーム／サイレンサー／シールド／-」","早川悟":"メイン「弧月／旋空／シールド／-」サブ「アステロイド／ハウンド／シールド／バッグワーム」","船橋了午":"メイン「アステロイド:突撃銃／ハウンド:突撃銃／シールド／-」サブ「-／-／シールド／バッグワーム」","丸井星司":"メイン「メテオラ:擲弾銃／ハウンド:突撃銃／シールド／-」サブ「-／スタアメーカー／シールド／バッグワーム」","松代仁":"メイン「アステロイド:突撃銃／メテオラ:突撃銃／シールド／-」サブ「-／鉛弾／シールド／バッグワーム」","箱田正邦":"メイン「スイッチボックス／カメレオン／シールド／-」サブ「バッグワームタグ」","土崎祐也":"メイン「弧月／旋空／シールド／-」サブ「-／ダミービーコン（試作）／シールド／バッグワーム」","茶野真":"メイン「アステロイド:拳銃／ハウンド:拳銃／シールド／-」サブ「アステロイド:拳銃／バッグワーム／シールド／-」","藤沢樹":"メイン「アステロイド:拳銃／ハウンド:拳銃／シールド／-」サブ「アステロイド:拳銃／バッグワーム／シールド／-」","吉里雄一郎":"メイン「アステロイド:突撃銃／バイパー:突撃銃／シールド／-」サブ「-／-／シールド／バッグワーム」","北添秀高":"メイン「アステロイド:突撃銃／バイパー:突撃銃／シールド／-」サブ「スコーピオン／-／シールド／バッグワーム」","月見花緒":"メイン「弧月／旋空／シールド／-」サブ「-／テレポーター（試作）／シールド／バッグワーム」","間宮桂三":"メイン「ハウンド／アステロイド／シールド／-」サブ「ハウンド／バッグワーム／シールド／-」","鯉沼三弥":"メイン「ハウンド／アステロイド／シールド／-」サブ「ハウンド／バッグワーム／シールド／-」","秦稔":"メイン「ハウンド／メテオラ／シールド／-」サブ「ハウンド／バッグワーム／シールド／-」","夏目出穂":"訓練用アイビス","ハイレイン":"アフトクラトルの黒トリガー「卵の冠（アレクトール）」","ミラ":"アフトクラトルの黒トリガー「窓の影（スピラスキア）」","ランバネイン":"アフトクラトルのトリガー「雷の羽（ケリードーン）」","ヴィザ":"アフトクラトルの黒トリガー「星の杖（オルガノン）」","エネドラ":"アフトクラトルの黒トリガー「泥の王（ボルボロス）」","ガトリン":"ガロプラのトリガー「処刑人（バジリッサ）」「被り物（カトプトロン）」","ウェン・ソー":"ガロプラのトリガー「藁の兵（セルヴィトラ）」「被り物（カトプトロン）」","レギンデッツ":"ガロプラのトリガー「剣竜（テュガテール）」","コスケロ":"ガロプラのトリガー「黒壁（ニコキラ）」","ラタリコフ":"ガロプラのトリガー「踊り手（デスピニス）」「被り物（カトプトロン）」","ヨミ":"トリガー構成の記載なし（オペレーター。トリオン兵を駆使した戦闘描写あり）","レプリカ":"独自トリガー使用（名称不明）"};
+const TBASE=[...new Set(Object.values(TRG).flat().map(e=>e[0]))];
+const TALS=[...TBASE.map(b=>[b,b]),...Object.values(TRG).flat().filter(e=>e[5]).map(e=>[e[5],e[0]])].sort((a,b)=>b[0].length-a[0].length);
+const FORMS=['突撃銃','拳銃','散弾銃','擲弾銃','機関砲','槍'];
+function trigDefault(c){if(roles(c).includes('op')||c.civ===1||c.rk==='幹部'||c.staff||c.eng)return 0;if(isAgent(c)||c.nb===1||c.old)return null;return 0}
+function trigScan(c,pred){const L=TRG[c.n];if(!L)return trigDefault(c);const es=L.filter(pred);if(es.some(e=>e[2]===1))return 1;if(es.some(e=>e[2]==='p'))return 'p';return TUS.has(c.n)?null:0}
+function trigKey(c,k){
+  const [kind,x]=k.split(':');
+  if(kind==='t')return trigScan(c,e=>e[0]===x);
+  if(kind==='tm')return trigScan(c,e=>e[0]===x&&e[1]==='m');
+  if(kind==='ts')return trigScan(c,e=>e[0]===x&&e[1]==='s');
+  if(kind==='f')return trigScan(c,e=>e[3]===x);
+  return null;
+}
+const SR={'太刀川隊':['A',1,1],'冬島隊':['A',2,2],'風間隊':['A',3,3],'草壁隊':['A',4,4],'嵐山隊':['A',5,5],'加古隊':['A',6,6],'三輪隊':['A',7,7],'片桐隊':['A',8,8],'玉狛第一':['A',0,0],
+'二宮隊':['B',1,1,1],'玉狛第二':['B',2,2,8],'影浦隊':['B',3,3,2],'生駒隊':['B',4,4,3],'王子隊':['B',5,5,5],'東隊':['B',6,6,7],'那須隊':['B',7,7,12],'弓場隊':['B',8,8,4],'鈴鳴第一':['B',9,9,6],'荒船隊':['B',10,10,11],'香取隊':['B',11,11,9],'諏訪隊':['B',12,12,10],'柿崎隊':['B',13,13,13],'漆間隊':['B',14,14,14],'海老名隊':['B',15,15,16],'常盤隊':['B',16,16,18],'早川隊':['B',17,17,19],'松代隊':['B',18,18,15],'茶野隊':['B',19,21,17],'吉里隊':['B',19,21,20],'間宮隊':['B',19,21,21]};
+const SZ={'玉狛第一':[4,5],'玉狛第二':[4,5],'二宮隊':[4,5],'東隊':[4,5],'弓場隊':[4,5],'第一期東隊':[5,5],'第二期東隊':[4,4]};
+const SQS=[...new Set(CH.flatMap(c=>[c.sq,...Object.keys(c.sqx||{})]).filter(Boolean))].sort((a,b)=>b.length-a.length);
+const isAgent=c=>['S','A','B','C'].includes(c.rk);
+const rankF=R=>c=>c.rk===R?(c.rkv||1):(c.rkx&&c.rkx[R])||0;
+const sqF=s=>c=>c.sq===s?(c.sqv||1):(c.sqx&&c.sqx[s])||0;
+const roles=c=>Array.isArray(c.ro)?c.ro:c.ro?[c.ro]:[];
+const roleF=r=>c=>{const rs=roles(c);if(rs.includes(r))return 1;if(c.mr&&c.mr.includes(r))return 'p';if(!rs.length)return (isAgent(c)||c.nb===1)?null:0;return 0};
+const Q={
+ fem:{t:'女性ですか？',f:c=>c.g==='f'?1:c.g==='m'?0:null},
+ hum:{t:'人間ですか？',f:c=>c.hu===0?0:1},
+ nb:{t:'近界民（ネイバー）ですか？',f:c=>c.nb??0},
+ afto:{t:'アフトクラトルの人ですか？',f:c=>c.co==='アフト'?1:c.nb===1&&!c.co?null:0},
+ galo:{t:'ガロプラの人ですか？',f:c=>c.co==='ガロプラ'?1:c.nb===1&&!c.co?null:0},
+ bd:{t:'ボーダー隊員ですか？',f:c=>c.bd!==undefined?c.bd:isAgent(c)?(c.rkv||1):(c.rk==='幹部'||c.eng||c.staff)?'p':0},
+ ex:{t:'ボーダーの上層部（幹部）ですか？',f:c=>c.rk==='幹部'?1:0},
+ eng:{t:'エンジニアですか？',f:c=>c.eng===1?1:c.eng==='p'?'p':0},
+ staff:{t:'ボーダーの一般職員ですか？',f:c=>c.staff?1:0},
+ old:{t:'旧ボーダーの関係者ですか？',f:c=>c.old===1?1:c.old==='p'?'p':0},
+ civ:{t:'ボーダーと関わりのない一般人ですか？',f:c=>c.civ===1?1:c.civ==='p'?'p':0},
+ fam:{t:'ほかのキャラクターの家族として登場しますか？',f:c=>c.fam===1?1:c.fam==='p'?'p':0},
+ sch:{t:'三雲修のクラスの関係者（先生・クラスメイト）ですか？',f:c=>c.sch===1?1:c.sch==='p'?'p':0},
+ dead:{t:'作中で亡くなっていますか？',f:c=>c.dead===null?null:c.dead?1:0},
+ hq:{t:'ボーダー本部の所属ですか？',f:c=>c.af==='本部'?1:0},
+ tama:{t:'玉狛支部の所属ですか？',f:c=>c.af==='玉狛'?1:0},
+ suzu:{t:'鈴鳴支部の所属ですか？',f:c=>c.af==='鈴鳴'?1:0},
+ cap:{t:'部隊の隊長ですか？',f:c=>c.cap===1?1:c.cap==='p'?'p':0},
+ rS:{t:'S級隊員ですか？',f:rankF('S')},
+ rA:{t:'A級隊員ですか？',f:rankF('A')},
+ rB:{t:'B級隊員ですか？',f:rankF('B')},
+ rC:{t:'C級隊員（訓練生）ですか？',f:rankF('C')},
+ at:{t:'アタッカーですか？',f:roleF('at')},
+ sh:{t:'シューターですか？',f:roleF('sh')},
+ gu:{t:'ガンナーですか？',f:roleF('gu')},
+ sn:{t:'スナイパーですか？',f:roleF('sn')},
+ ar:{t:'オールラウンダーですか？',f:roleF('ar')},
+ arm:{t:'中距離万能手（ミドルレンジオールラウンダー）ですか？',f:c=>c.art==='mid'?1:0},
+ arc:{t:'近距離万能手（クロスレンジオールラウンダー）ですか？',f:c=>c.art==='cross'?1:0},
+ arp:{t:'完璧万能手（パーフェクトオールラウンダー）ですか？',f:c=>c.art==='perfect'?1:0},
+ op:{t:'オペレーターですか？',f:roleF('op')},
+ tr:{t:'トラッパーですか？',f:roleF('tr')},
+ sp:{t:'スポッターですか？',f:roleF('sp')},
+ bt:{t:'黒トリガーを使ったことがありますか？',f:c=>c.bt==='p'?'p':c.bt?1:0},
+ se:{t:'サイドエフェクトを持っていますか？',f:c=>c.se??null},
+ ad:{t:'20歳以上ですか？',f:c=>c.ad??null},
+ gl:{t:'メガネをかけていますか？',f:c=>c.gl?1:0}
+};
+SQS.forEach(s=>Q['sq:'+s]={t:s+'のメンバーですか？',f:sqF(s)});
+SQS.forEach(s=>{if(!SZ[s]){const n=CH.filter(c=>c.sq===s).length;SZ[s]=[n,n]}});
+const inGroup=(c,g)=>g===c.n||(byName(g)?false:c.sq===g);
+function relV(c,k){
+  const x=k.slice(3);
+  if(k.startsWith('ms:')){if(REL.some(r=>r[1]===c.n&&r[0]===x))return 1;const xc=byName(x);if(xc&&REL.some(r=>r[1]===c.n&&!byName(r[0])&&xc.sq===r[0]))return 'p';return 0}
+  if(k.startsWith('dc:')){if(REL.some(r=>r[0]===c.n&&r[1]===x))return 1;if(REL.some(r=>r[1]===x&&!byName(r[0])&&c.sq===r[0]))return 'p';return 0}
+  return null;
+}
+Q.hasM={t:'師匠がいますか？',f:c=>REL.some(r=>r[1]===c.n)?1:0};
+Q.hasD={t:'弟子がいますか？',f:c=>REL.some(r=>r[0]===c.n)?1:REL.some(r=>!byName(r[0])&&c.sq===r[0])?'p':0};
+[...new Set(REL.map(r=>r[0]))].forEach(m=>Q['ms:'+m]={t:m+'の弟子ですか？',f:c=>relV(c,'ms:'+m)});
+[...new Set(REL.map(r=>r[1]))].forEach(d=>Q['dc:'+d]={t:d+'の師匠ですか？',f:c=>relV(c,'dc:'+d)});
+[2,3,4,5].forEach(n=>Q['sz'+n]={t:n+'人編成の部隊に所属していますか？',f:c=>{const r=c.sq&&SZ[c.sq];if(!r)return 0;if(n<r[0]||n>r[1])return 0;return r[0]===r[1]&&(c.sqv||1)===1?1:'p'}});
+function rankV(c,k){
+  // k: rk|rkin|bbf|bbfin : class(A|B|*) : n
+  const [kind,cls,ns]=k.split(':');const n=+ns;
+  if(!c.sq)return 0;const r=SR[c.sq];
+  if(!r)return /^(第|旧)/.test(c.sq)?null:0;
+  if(cls!=='*'&&r[0]!==cls)return 0;
+  const part=v=>v===1&&c.sqv==='p'?'p':v;
+  if(kind==='bbf'||kind==='bbfin'){if(r[3]==null)return 0;return part(kind==='bbf'?(r[3]===n?1:0):(r[3]<=n?1:0))}
+  if(!r[1])return 0;
+  if(kind==='rk')return part(r[1]===n&&r[2]===n?1:(n>=r[1]&&n<=r[2])?'p':0);
+  return part(r[2]<=n?1:r[1]<=n?'p':0);
+}
+Q.rkp={t:'所属部隊はランク戦に参加していますか？',f:c=>!c.sq?0:SR[c.sq]?(SR[c.sq][1]?(c.sqv==='p'?'p':1):0):(/^(第|旧)/.test(c.sq)?null:0)};
+[['A',3],['A',5],['B',3],['B',5],['B',10],['B',15]].forEach(([k,n])=>Q[`rkin:${k}:${n}`]={t:`所属部隊は${k}級${n}位以内ですか？`,f:c=>rankV(c,`rkin:${k}:${n}`)});
+TBASE.filter(b=>Object.values(TRG).filter(L=>L.some(e=>e[0]===b)).length>=3).forEach(b=>Q['t:'+b]={t:'「'+b+'」を使いますか？',f:c=>trigKey(c,'t:'+b)});
+FORMS.forEach(f=>Q['f:'+f]={t:f==='槍'?'槍型の弧月を使いますか？':f+'型のトリガーを使いますか？',f:c=>trigKey(c,'f:'+f)});
+Q.proto={t:'試作トリガーを使いますか？',f:c=>trigScan(c,e=>e[4]==='試作')};
+Q.kai={t:'改造したトリガーを使いますか？',f:c=>trigScan(c,e=>e[4]==='改')};
+Q.pic={t:'作中に姿が描かれていますか？',f:c=>c.pic===undefined?1:c.pic};
+const ANS=['はい','部分的にはい','どちらともいえない','いいえ'];
+const AL=a=>a==='どちらともいえない'?'わからない／どちらともいえない':a;
+const ansOf=v=>v===1?'はい':v==='p'?'部分的にはい':v===0?'いいえ':'どちらともいえない';
+function evalKey(c,key){const inv=key[0]==='!';const k=inv?key.slice(1):key;let v=k.startsWith('nm:')?(c.n===k.slice(3)?1:0):Q[k]?Q[k].f(c):/^(ms|dc):/.test(k)?relV(c,k):/^(rk|rkin|bbf|bbfin):/.test(k)?rankV(c,k):/^(t|tm|ts|f):/.test(k)?trigKey(c,k):null;if(inv&&(v===0||v===1))v=1-v;return v}
+const hira=s=>s.replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
+const norm=s=>hira(String(s).replace(/[\s・　]/g,'')).toLowerCase();
+const findChar=q=>{const n=norm(q);return n?CH.find(c=>c.al.some(a=>norm(a)===n))||null:null};
+const suggest=q=>{const n=norm(q);if(!n)return[];return CH.filter(c=>c.al.some(a=>norm(a).includes(n))).slice(0,8)};
+const KW=[[/アフト/,'afto'],[/ガロプラ/,'galo'],[/近界|ネイバー/,'nb'],[/エンジニア|技術者|開発室/,'eng'],[/一般職員|職員/,'staff'],[/旧ボーダー|旧ボ/,'old'],[/一般人|民間人/,'civ'],[/生きて|生存/,'!dead'],[/亡くな|死ん|死亡|故人/,'dead'],[/家族|兄|姉|弟|妹|母|父|親/,'fam'],[/クラス|同級生|担任|先生|学校/,'sch'],[/上層部|幹部|司令|本部長|室長|支部長/,'ex'],[/鈴鳴/,'suzu'],[/玉狛/,'tama'],[/本部/,'hq'],[/隊長|リーダー/,'cap'],[/[SＳ]級/,'rS'],[/[AＡ]級/,'rA'],[/[BＢ]級/,'rB'],[/[CＣ]級|訓練生/,'rC'],[/中距離万能手|ミドルレンジ/,'arm'],[/近距離万能手|クロスレンジ/,'arc'],[/完璧万能手|パーフェクト/,'arp'],[/オールラウンダー|万能手/,'ar'],[/アタッカー|攻撃手/,'at'],[/シューター|射手/,'sh'],[/ガンナー|銃手/,'gu'],[/スナイパー|狙撃/,'sn'],[/オペレーター/,'op'],[/トラッパー/,'tr'],[/スポッター/,'sp'],[/黒トリガー|ブラックトリガー/,'bt'],[/サイドエフェクト|副作用/,'se'],[/メガネ|眼鏡|めがね/,'gl'],[/未成年|子供|子ども|10代|十代|中学|高校/,'!ad'],[/大人|成人|20歳|二十歳|２０歳/,'ad'],[/女/,'fem'],[/男/,'!fem'],[/動物|カピバラ/,'!hum'],[/人間/,'hum'],[/ボーダー/,'bd']];
+const ALS=CH.flatMap(c=>c.al.filter(a=>a.length>1||a==='迅').map(a=>[a,c.n])).sort((a,b)=>b[0].length-a[0].length);
+function mapKey(text){
+  let t=String(text).replace(/第\s*[2２]/g,'第二').replace(/第\s*[1１]/g,'第一');
+  const neg=/(ではない|じゃない|ではありません|じゃありません|ないですか|ませんか|ないの)/.test(t);
+  let k=null;
+  const rm=t.match(/弟子|師匠/);
+  if(rm){
+    const at=t.indexOf(rm[0]);
+    for(const s of SQS){const i=t.indexOf(s);if(i>=0&&i<at){k=(rm[0]==='弟子'?'ms:':'dc:')+s;break}}
+    if(!k){const h=hira(t);for(const [a,n] of ALS){const i=t.indexOf(a);if(i>=0&&i<at){k=(rm[0]==='弟子'?'ms:':'dc:')+n;break}}}
+    if(!k){for(const c of CH){const fam=c.al.find(x=>x.length===1);if(!fam)continue;for(const suf of ['の','さん','くん','先輩']){const i=t.indexOf(fam+suf);if(i>=0&&i<at){k=(rm[0]==='弟子'?'ms:':'dc:')+c.n;break}}if(k)break}}
+    if(!k)k=rm[0]==='弟子'?'hasD':'hasM';
+  }
+  if(!k){for(const [a,b] of TALS)if(t.includes(a)){k=(/メイン/.test(t)?'tm:':/サブ/.test(t)?'ts:':'t:')+b;break}}
+  if(!k){const fm=t.match(/(突撃銃|拳銃|散弾銃|擲弾銃|機関砲|槍)/);if(fm)k='f:'+fm[1]}
+  if(!k&&/試作/.test(t))k='proto';
+  if(!k&&/改造|（改）|\(改\)/.test(t))k='kai';
+  const zm=!k&&t.match(/([2-5２-５二三四五])\s*人(編成|部隊|チーム|の部隊|の隊)/);
+  if(zm)k='sz'+('2２二'.includes(zm[1])?2:'3３三'.includes(zm[1])?3:'4４四'.includes(zm[1])?4:5);
+  if(!k){
+    const z=t.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0)).replace(/([一二三四五六七八九十]+)位/g,(m,x)=>{const v={一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9};let n=0;if(x.includes('十')){const [a,b]=x.split('十');n=(a?v[a]:1)*10+(b?v[b]:0)}else n=v[x]||0;return n+'位'});
+    const m=z.match(/(?:([ABＡＢ])\s*級)?[^0-9]{0,8}?(\d{1,2})\s*位/);
+    if(m&&/(順位|位|ランク)/.test(z)){const cls=m[1]?(m[1]==='A'||m[1]==='Ａ'?'A':'B'):'*';const within=/(以内|以上|まで|より上)/.test(z);const bbf=/BBF|ＢＢＦ|ファンブック|設定資料/.test(z);k=(bbf?(within?'bbfin':'bbf'):(within?'rkin':'rk'))+':'+cls+':'+m[2]}
+    else if(/ランク戦/.test(z)&&/(参加|出場|出て)/.test(z))k='rkp';
+  }
+  if(!k&&/(描かれ|登場シーン|姿が|顔が)/.test(t))k='pic';
+  if(!k)for(const s of SQS)if(t.includes(s)){k='sq:'+s;break}
+  if(!k){const h=hira(t);for(const [a,n] of ALS)if(t.includes(a)||h.includes(hira(a))&&/[ぁ-ん]{3,}/.test(a)){k='nm:'+n;break}}
+  if(!k)for(const [re,key] of KW)if(re.test(t)){k=key;break}
+  if(!k)return null;
+  if(neg)k=k[0]==='!'?k.slice(1):'!'+k;
+  return k;
+}
+const facts=c=>{const f=[];if(TRT[c.n])f.push('トリガー構成: '+TRT[c.n]);const PN={at:'アタッカー',sh:'シューター',gu:'ガンナー',sn:'スナイパー',ar:'オールラウンダー',op:'オペレーター',tr:'トラッパー',sp:'スポッター'};if(roles(c).length)f.push('ポジション: '+roles(c).map(r=>PN[r]).join('／')+(roles(c).includes('ar')?'（オールラウンダーはアタッカー・シューター・ガンナー・スナイパーのどれにも該当しない）':''));if(c.art)f.push('オールラウンダーの分類: '+{mid:'中距離万能手（ガンナー寄り）',cross:'近距離万能手（アタッカー寄り）',perfect:'完璧万能手'}[c.art]);if(c.mr)f.push('ほかにマスターランクの武器: '+c.mr.map(r=>PN[r]).join('、')+'（このポジションかと聞かれたら部分的にはい）');const ms=REL.filter(r=>r[1]===c.n).map(r=>r[0]),ds=REL.filter(r=>r[0]===c.n).map(r=>r[1]);if(ms.length)f.push('師匠: '+ms.join('、'));if(ds.length)f.push('弟子: '+ds.join('、'));if(c.sq&&SR[c.sq]){const r=SR[c.sq];f.push('所属部隊のランク: '+(r[1]?r[0]+'級'+(r[1]===r[2]?r[1]:r[1]+'〜'+r[2])+'位（ランク戦の最終順位）'+(r[3]?'、BBF記載時はB級'+r[3]+'位':''):r[0]+'級・ランク外'))}else if(c.sq&&/^(第|旧)/.test(c.sq))f.push('所属部隊のランク: 不明（旧部隊）');if(c.sq&&SZ[c.sq])f.push('所属部隊の編成人数: '+(SZ[c.sq][0]===SZ[c.sq][1]?SZ[c.sq][0]:SZ[c.sq][0]+'〜'+SZ[c.sq][1])+'名');const sq=[c.sq?c.sq+(c.sqv==='p'?'（脱退・除隊済み）':''):'',...Object.entries(c.sqx||{}).map(([s,v])=>s+(v==='p'?'（一時的・解散済み・移籍済み）':''))].filter(Boolean);if(sq.length)f.push('所属部隊: '+sq.join('、'));for(const k in Q){if(/^(sq:|ms:|dc:|sz|rkin:|rkp|t:|f:|proto|kai)/.test(k))continue;const v=Q[k].f(c);if(v!=null)f.push(Q[k].t.replace('？','')+' → '+ansOf(v))}return f.join(' / ')};
+
+/* ===== 状態・ユーティリティ ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let S={name:'',sfx:true,ai:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('wtak')||'{}'))}catch(e){}
+if(!S.name)S.name='隊員'+Math.floor(1000+Math.random()*9000);
+const saveS=()=>{try{localStorage.setItem('wtak',JSON.stringify(S))}catch(e){}};
+const CL=window.claude;
+const SP=CL?CL.use('sample').catch(()=>null):Promise.resolve(null);
+let AC;
+const unlockAudio=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+if(window.visualViewport){const fit=()=>{document.documentElement.style.setProperty('--vh',Math.round(visualViewport.height)+'px');window.scrollTo(0,0)};visualViewport.addEventListener('resize',fit);fit()}
+function sfx(type){if(!S.sfx)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();const m={q:[660,.08],a:[520,.08],ok:[880,.25],ng:[200,.3],turn:[440,.12],tick:[1000,.03]}[type]||[500,.05];o.type=type==='ng'?'sawtooth':'square';o.frequency.value=m[0];if(type==='ok')o.frequency.linearRampToValueAtTime(1320,AC.currentTime+m[1]);g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+m[1]);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+m[1])}catch(e){}}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+const openM=id=>$(id).classList.add('on');
+const closeM=id=>$(id).classList.remove('on');
+document.querySelectorAll('.mod').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='m-end'||e.target.closest('[data-close]'))m.classList.remove('on')}));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2200)}
+function renderSug(el,q,onPick){const l=suggest(q);el.innerHTML=l.map(c=>`<button type="button" data-n="${esc(c.n)}">${esc(c.n)}<small>${esc(c.sq||c.co||c.af||'')}</small></button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>onPick(b.dataset.n))}
+
+/* ===== ゲーム状態 ===== */
+let G=null;
+const other=w=>w==='me'?'opp':'me';
+const asker=()=>G.style==='solo'?'me':G.turn%2===1?G.first:other(G.first);
+const answerer=()=>other(asker());
+const listOf=owner=>owner==='me'?G.myTopics:G.oppTopics;
+const LIMIT=300;
+const DN={easy:'イージー',normal:'ノーマル',hard:'ハード'};
+const qLeft=w=>G.lim?Math.max(0,G.lim-G.qc[w]):Infinity;
+function pickTopics(diff,n){const pool=CH.filter(c=>diff==='easy'?c.f===3:diff==='normal'?c.f>=2:true);const a=[...pool].sort(()=>Math.random()-.5);while(a.length<n)a.push(...CH.filter(c=>!a.includes(c)));return a.slice(0,n).map(c=>c.n)}
+const ROLEN={at:'アタッカー',sh:'シューター',gu:'ガンナー',sn:'スナイパー',ar:'オールラウンダー',op:'オペレーター',tr:'トラッパー'};
+let THEMES=null;
+function themeList(){
+  if(THEMES)return THEMES;const T=[];const add=(label,fn)=>T.push({label,pool:CH.filter(fn)});
+  for(const s of SQS){const mem=c=>sqF(s)(c)===1;
+    if(/^(第|旧)/.test(s))add(s+'の元メンバー',c=>sqF(s)(c)!==0);
+    else{add(s+'のメンバー',mem);add(s+'の戦闘員',c=>mem(c)&&!roles(c).includes('op'))}}
+  for(const r in ROLEN){add(ROLEN[r],c=>roles(c).includes(r));add(ROLEN[r]+'の隊長',c=>roles(c).includes(r)&&c.cap===1);add('女性の'+ROLEN[r],c=>roles(c).includes(r)&&c.g==='f');add('男性の'+ROLEN[r],c=>roles(c).includes(r)&&c.g==='m')}
+  add('部隊の隊長',c=>c.cap===1);add('女性の隊長',c=>c.cap===1&&c.g==='f');
+  ['A','B'].forEach(R=>{add(R+'級隊員',c=>c.rk===R&&!c.rkv);add(R+'級の隊長',c=>c.rk===R&&c.cap===1)});
+  add('S級に関係する人物',c=>c.rk==='S');add('玉狛支部の人物',c=>c.af==='玉狛');add('鈴鳴支部の人物',c=>c.af==='鈴鳴');
+  add('ボーダー上層部',c=>c.rk==='幹部');add('エンジニア',c=>c.eng===1);add('近界民',c=>c.nb===1);add('アフトクラトルの近界民',c=>c.co==='アフト');add('ガロプラの近界民',c=>c.co==='ガロプラ');
+  add('旧ボーダーの関係者',c=>c.old===1);add('黒トリガーを使ったことがある人物',c=>c.bt===1);add('サイドエフェクトを持つ人物',c=>c.se===1);
+  add('作中で亡くなっている人物',c=>c.dead===1);add('家族として登場する人物',c=>c.fam===1);add('三雲修のクラスの関係者',c=>c.sch===1);
+  add('師匠がいる人物',c=>REL.some(r=>r[1]===c.n));add('弟子がいる人物',c=>REL.some(r=>r[0]===c.n));
+  [...new Set(REL.map(r=>r[0]))].filter(byName).forEach(m=>add(m+'の弟子',c=>REL.some(r=>r[0]===m&&r[1]===c.n)));
+  add('メガネをかけている人物',c=>c.gl===1);
+  TBASE.filter(b=>!['シールド','バッグワーム'].includes(b)).forEach(b=>add('「'+b+'」を使う人物',c=>trigKey(c,'t:'+b)===1));
+  FORMS.forEach(f=>add((f==='槍'?'槍型の弧月':f+'型のトリガー')+'を使う人物',c=>trigKey(c,'f:'+f)===1));
+  add('試作トリガーを使う人物',c=>trigScan(c,e=>e[4]==='試作')===1);
+  return THEMES=T;
+}
+function pickThemed(diff,n){
+  const minF={easy:3,normal:2,hard:1}[diff]||1;
+  for(let f=minF;f>=1;f--){
+    const ok=themeList().map(t=>({label:t.label,pool:t.pool.filter(c=>c.f>=f)})).filter(t=>t.pool.length>=n);
+    if(ok.length){const t=pick(ok);return{topics:[...t.pool].sort(()=>Math.random()-.5).slice(0,n).map(c=>c.n),theme:t.label+n+'人'}}
+  }
+  return{topics:pickTopics(diff,n),theme:'ランダムに選ばれた'+n+'人'};
+}
+function newGame(mode,o,oppName){
+  G={mode,diff:o.diff||'normal',style:o.style||'alt',N:o.n||1,lim:o.lim||0,opts:o,oppName,myTopics:[],oppTopics:[],qc:{me:0,opp:0},out:{me:false,opp:false},first:'me',turn:0,phase:'setup',q:null,hist:[],busy:false,over:false,pid:0,phaseAt:0,bonus:0,autoMe:false,autoWhy:'',tk:null,away:document.hidden,oppLoadAt:0,tab:'q',ad:[],ai_:0,gd:[],gi:0,myTheme:'',oppTheme:'',ready:false,setupAt:Date.now()};
+  const solo=G.style==='solo';
+  $('g-vs').textContent=solo?'ソロで当てる':'VS '+oppName;
+  $('g-st').textContent=mode==='net'?'せかいとあそぶ・'+G.N+'人'+(G.lim?'・質問'+G.lim+'回':''):DN[G.diff]+'・'+G.N+'人'+(G.lim?'・質問'+G.lim+'回':'')+(solo?'':'・交互');
+  $('g-turn').textContent='-';
+  $('log').innerHTML='';$('auto').classList.remove('on');$('pan').hidden=true;
+  $('t-in').value='';$('t-sug').innerHTML='';$('t-err').textContent='';PICK=[];renderPick();
+  $('t-sub').textContent=G.N>1?'キャラクターを'+G.N+'人、当ててほしい順番に選び、共通する「お題のテーマ」も入力してください':'キャラクターを1人選んでください';
+  $('t-th').value='';$('t-th').hidden=G.N<2;$('t-back').hidden=!(mode==='solo'&&!o.net);$('t-tm').hidden=mode!=='net';$('t-tm').textContent='';$('t-ost').textContent='';
+  $('su-wt').textContent=mode==='net'?'相手の準備を待っています…':'相手の入力を待っています…';
+  show('s-game');
+  if(mode==='solo'){if(G.N>1){const r=pickThemed(G.diff,G.N);G.oppTopics=r.topics;G.oppTheme=r.theme}else G.oppTopics=pickTopics(G.diff,G.N)}
+  renderPick();
+  if(solo){$('g-setup').hidden=true;$('g-main').hidden=false;render();const g=G;setTimeout(()=>{if(G===g)cutIn(()=>nextTurn())},400)}
+  else{$('g-setup').hidden=false;$('su-in').hidden=false;$('su-wait').hidden=true;$('g-main').hidden=true}
+}
+let PICK=[];
+function renderPick(){
+  $('t-picked').innerHTML=Array.from({length:G?G.N:1},(_,i)=>PICK[i]?`<button type="button" data-i="${i}">${i+1}. ${esc(PICK[i])}<span aria-hidden="true">×</span></button>`:`<span>${i+1}人目</span>`).join('');
+  $('t-picked').querySelectorAll('button').forEach(b=>b.onclick=()=>{PICK.splice(+b.dataset.i,1);renderPick()});
+  $('t-ok').textContent=!G||G.N===1||PICK.length>=G.N?(G&&G.mode==='net'?'対戦する':'決定'):'追加（'+PICK.length+'/'+G.N+'）';
+}
+function addPick(n){if(!G)return;if(PICK.includes(n)){$('t-err').textContent='同じキャラはえらべません';return}if(PICK.length>=G.N)PICK[G.N-1]=n;else PICK.push(n);$('t-in').value='';$('t-sug').innerHTML='';renderPick()}
+function setTopics(list,theme){
+  G.myTopics=list.slice(0,G.N);G.myTheme=G.N>1?String(theme||'').slice(0,30):'';G.ready=true;
+  $('t-me').textContent=G.myTopics.map((n,i)=>(G.N>1?(i+1)+'.':'')+n).join('　')+(G.myTheme?'（テーマ：'+G.myTheme+'）':'');
+  $('su-in').hidden=true;$('su-wait').hidden=false;
+  if(G.mode==='solo')setTimeout(()=>{if(G&&G.phase==='setup')beginBattle(Math.random()<.5?'me':'opp')},rnd(1400,2600));
+  else{NET.publish();netSync()}
+}
+function beginBattle(first){
+  G.first=first;G.phase='coin';G.busy=true;
+  $('g-setup').hidden=true;$('g-main').hidden=false;render();
+  const coin=$('coin');coin.style.setProperty('--end',first==='me'?'1800deg':'1980deg');
+  coin.style.animation='none';void coin.offsetWidth;coin.style.animation='';
+  $('c-t').textContent='';openOv('ov-coin');
+  setTimeout(()=>{if(!G)return;$('c-t').textContent=first==='me'?'あなたが先攻！':'相手が先攻';sfx('turn')},2000);
+  const g=G;setTimeout(()=>{if(G!==g||G.over)return;closeOv('ov-coin');cutIn(()=>{G.busy=false;nextTurn()})},3300);
+}
+function cutIn(done){
+  G.busy=true;G.phase='cut';
+  $('ct-n').textContent=G.N;
+  $('ct-cards').innerHTML=Array.from({length:G.N},(_,i)=>`<i style="animation-delay:${.35+i*.08}s">?</i>`).join('');
+  const o=$('ov-cut');o.classList.remove('on');void o.offsetWidth;openOv('ov-cut');sfx('ok');
+  const g=G;setTimeout(()=>{closeOv('ov-cut');if(G!==g||G.over)return;G.busy=false;done()},2600);
+}
+const openOv=id=>$(id).classList.add('on');
+const closeOv=id=>$(id).classList.remove('on');
+function nextTurn(){
+  if(G.over)return;
+  G.turn++;
+  if(G.style!=='solo'&&G.out[asker()])G.turn++;
+  $('g-turn').textContent=G.turn;
+  const go=()=>{G.busy=false;G.phase='ask';G.q=null;G.tab=asker()==='me'&&qLeft('me')===0?'g':'q';G.ad=[];G.ai_=0;G.gd=[];G.gi=0;$('q-in').value='';$('g-in').value='';$('g-sug').innerHTML='';$('g-err').textContent='';updCnt();enterPhase()};
+  if(G.style==='solo'&&G.turn>1){go();return}
+  G.busy=true;G.phase='banner';
+  $('tb-n').textContent='TURN '+G.turn;
+  $('tb-s').textContent=G.style==='solo'?'キャラを推理しよう':asker()==='me'?'あなたが質問する番':'相手が質問する番';
+  const b=$('tb-n');b.style.animation='none';void b.offsetWidth;b.style.animation='';
+  openOv('ov-turn');sfx('turn');render();
+  const g=G;setTimeout(()=>{closeOv('ov-turn');if(G===g&&!G.over)go()},1400);
+}
+function myPhase(){return (G.phase==='ask'&&asker()==='me')||(G.phase==='answer'&&answerer()==='me')}
+function oppPhase(){return (G.phase==='ask'&&asker()==='opp')||(G.phase==='answer'&&answerer()==='opp')}
+function enterPhase(){
+  G.pid++;G.phaseAt=Date.now();G.bonus=0;G.oppLoadAt=0;render();
+  const pid=G.pid;
+  if(myPhase()){
+    if(G.autoMe)setTimeout(()=>aiAct('me',pid),1800);
+    else if(G.away)startTakeover('away');
+  }else if(oppPhase()){
+    if(G.mode==='solo')setTimeout(()=>aiAct('opp',pid),G.phase==='ask'?rnd(2200,4500):rnd(1000,2000));
+    else netSync();
+  }
+}
+function doQuestion(who,text,key,ai,src,gen){
+  if(!G||G.over||G.busy||G.phase!=='ask'||asker()!==who||qLeft(who)===0)return;
+  text=String(text).slice(0,60);
+  G.qc[who]++;
+  const e={turn:G.turn,asker:who,text,key:key||null,gen:!!gen,ans:null,ai:!!ai};
+  G.hist.push(e);G.q=e;G.phase='answer';G.ad=[];G.ai_=0;
+  netRec(who,src,{t:'q',n:G.turn,v:text,k:key||'',g:gen?1:0,ai:ai?1:0});
+  sfx('q');cancelTakeover(true);enterPhase();
+}
+const SYM={'はい':'r','部分的にはい':'g','どちらともいえない':'k','いいえ':'b'};
+function symSVG(a){
+  const m={r:'<circle cx="20" cy="20" r="12.5"/>',g:'<path d="M20 7.5L33 31H7z"/>',k:'<path d="M9 20h22"/>',b:'<path d="M9.5 9.5l21 21M30.5 9.5l-21 21"/>'}[SYM[a]];
+  return `<svg viewBox="0 0 40 40" aria-hidden="true">${m}</svg>`;
+}
+function doAnswer(who,ans,ai,src){
+  if(!G||G.over||G.busy||G.phase!=='answer'||answerer()!==who)return;
+  if(!Array.isArray(ans)||ans.length!==G.N||!ans.every(a=>ANS.includes(a)))return;
+  G.q.ans=ans;G.q.aai=!!ai;G.phase='show';
+  netRec(who,src,{t:'a',n:G.turn,v:ans.join('|'),ai:ai?1:0});
+  sfx('a');cancelTakeover(true);render();G.busy=true;
+  const row=$('aw-row');const many=G.N>1;row.className='aw-row'+(many?' many':'');
+  row.style.setProperty('--z',Math.max(46,Math.min(96,Math.floor(320/Math.min(G.N,5))-12))+'px');
+  row.innerHTML=ans.map((a,i)=>`<div class="aw-b y${SYM[a]}">${many?`<sup>${i+1}</sup>`:''}${symSVG(a)}</div>`).join('');
+  $('aw-t').textContent=many?'':AL(ans[0]);$('aw-t').style.fontSize=$('aw-t').textContent.length>8?'21px':'';$('aw-q').textContent='「'+G.q.text+'」';
+  $('aw-w').textContent=who==='me'?'あなたの回答':(G.style==='solo'?'回答':'相手の回答');
+  const o=$('ov-ans');o.classList.remove('on');void o.offsetWidth;openOv('ov-ans');
+  setTimeout(()=>closeOv('ov-ans'),many?1900:1500);
+  const g=G;setTimeout(()=>{if(G!==g||G.over)return;G.busy=false;afterAction()},many?2150:1750);
+}
+function afterAction(){
+  if(G.style==='solo'){if(G.out.me){endGame('fail');return}}
+  else if(G.out.me&&G.out.opp){endGame('draw');return}
+  nextTurn();
+}
+function doGuess(who,names,ai,src){
+  if(!G||G.over||G.busy||G.phase!=='ask'||asker()!==who)return;
+  if(!Array.isArray(names)||names.length!==G.N||!names.every(byName))return;
+  const tgt=listOf(other(who));const ok=names.every((n,i)=>n===tgt[i]);const near=!ok&&G.N>1&&[...names].sort().join('|')===[...tgt].sort().join('|');const res=ok?'ok':near?'near':'ng';
+  const final=!ok&&G.lim&&qLeft(who)===0;
+  G.hist.push({turn:G.turn,asker:who,guess:names,res,ok,ai:!!ai,final});G.phase='show';
+  if(final)G.out[who]=true;
+  netRec(who,src,{t:'g',n:G.turn,v:names.join('|'),ai:ai?1:0});
+  cancelTakeover(true);render();G.busy=true;
+  const rb=$('rbox');rb.className='rbox '+res;
+  $('r-t').textContent=ok?'正解‼':near?'惜しい‼':G.N>1?'ハズレ…':'残念‼';
+  const wn=who==='me'?'あなた':'相手';
+  $('r-s').textContent=G.N===1?wn+'の回答：「'+names[0]+'」':wn+'の回答';
+  $('r-l').innerHTML=G.N>1?names.map((n,i)=>`<div><span>${i+1}</span>${esc(n)}</div>`).join(''):'';
+  if(final)$('r-s').textContent+=G.style==='solo'?'　質問回数を使い切りました':'　'+wn+'は脱落…';
+  openOv('ov-res');sfx(ok||near?'ok':'ng');
+  const g=G;setTimeout(()=>{closeOv('ov-res');if(G!==g||G.over)return;G.busy=false;if(ok)endGame(who);else afterAction()},G.N>1?3000:2400);
+}
+function endGame(w){
+  G.over=true;G.phase='over';stopTimers();render();
+  const solo=G.style==='solo';
+  $('e-t').textContent=w==='giveup'?'降参…':w==='oppgiveup'?'勝利！':w===null?'ゲーム終了':w==='draw'?'引き分け':w==='fail'?'ゲームオーバー':solo?'クリア！':w==='me'?'勝利！':'敗北…';
+  $('e-t').className='h'+(w==='opp'||w==='fail'||w==='giveup'?' lose':'');$('e-t').style.fontSize=$('e-t').textContent.length>4?'32px':'';
+  const all=G.N>1?G.N+'人全員を順番どおりに':'';
+  $('e-s').textContent=w==='giveup'?'TURN '+G.turn+'で降参しました':w==='oppgiveup'?'相手が降参しました':w===null?'ゲームをやめました':w==='draw'?'どちらも当てられませんでした':w==='fail'?'質問回数の上限までに当てられませんでした':solo?'TURN '+G.turn+'で'+all+'当てました！':(w==='me'?'あなた':'相手')+'がTURN '+G.turn+'で'+all+'当てました';
+  const sec=(lb,list,th)=>`<section class="tsec"><p class="tlb">${lb}</p>${th?`<p class="tth">テーマ：${esc(th)}</p>`:''}<div class="tgrid${list.length===1?' one':''}">${list.map((n,i)=>`<div class="tbox">${list.length>1?`<small>${i+1}</small>`:''}${esc(n)}</div>`).join('')||'<div class="tbox">？</div>'}</div></section>`;
+  $('e-topics').innerHTML=solo?sec('お題のキャラ',G.oppTopics,G.oppTheme):sec('相手のお題（あなたが当てる）',G.oppTopics,G.oppTheme)+sec('あなたのお題（相手が当てる）',G.myTopics,G.myTheme);
+  G.win=w;$('e-xs').href=xIntent();
+  openM('m-end');
+}
+const SHARE_URL='';/* GitHubなどで公開したら、ここに公開URLを入れると共有文に付きます（空なら公開ページのURLを自動で使います） */
+function shareUrl(){if(SHARE_URL)return SHARE_URL;try{if(/^https?:$/.test(location.protocol)&&!/claude|anthropic|localhost|127\.0\.0\.1/.test(location.hostname))return location.href.split('#')[0]}catch(e){}return ''}
+function shareText(){const g=G;if(!g)return '';if(g.win==='me'||(g.style==='solo'&&g.win==='me'))return 'わたしはTURN'+g.turn+'で当てました！みんなはどう？';return 'ワールドトリガー アキネイターで遊びました！みんなはどう？'}
+function xIntent(){const u=shareUrl();return 'https://x.com/intent/post?text='+encodeURIComponent(shareText()+'\n')+(u?'&url='+encodeURIComponent(u):'')}
+async function renderResultImage(){
+  try{await document.fonts.ready}catch(e){}
+  const W=1080,P=64,FF='"M PLUS 1","Zen Kaku Gothic New",sans-serif';
+  const cv=document.createElement('canvas');const x=cv.getContext('2d');
+  const wrap=(t,font,max)=>{x.font=font;const out=[];let line='';for(const ch of String(t)){if(x.measureText(line+ch).width>max&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out};
+  const solo=G.style==='solo';
+  const items=[];
+  const push=(kind,o)=>items.push(Object.assign({kind},o));
+  push('title',{});push('res',{});
+  const secs=solo?[['お題のキャラ',G.oppTopics,G.oppTheme]]:[['相手のお題（あなたが当てる）',G.oppTopics,G.oppTheme],['あなたのお題（相手が当てる）',G.myTopics,G.myTheme]];
+  secs.forEach(s=>push('sec',{s}));
+  push('logh',{});
+  G.hist.forEach(h=>push('log',{h}));
+  push('foot',{});
+  const BOX=G.N>1?40:52,BW=W-P*2;
+  const layout=draw=>{
+    let y=P;
+    for(const it of items){
+      if(it.kind==='title'){if(draw){x.fillStyle='#f2fff9';x.font='800 54px '+FF;x.textAlign='center';x.shadowColor='rgba(61,245,166,.6)';x.shadowBlur=18;x.fillText('ワールドトリガー アキネイター',W/2,y+54);x.shadowBlur=0;x.fillStyle='#3df5a6';x.fillRect(W/2-260,y+80,520,2)}y+=110}
+      else if(it.kind==='res'){const t=$('e-t').textContent,s2=$('e-s').textContent;if(draw){x.textAlign='center';x.font='800 64px '+FF;x.fillStyle=/敗北|降参|オーバー/.test(t)?'#3b8cff':'#ff3d5a';x.fillText(t,W/2,y+64);x.font='500 30px '+FF;x.fillStyle='#8db8a7';x.fillText(s2,W/2,y+112)}y+=150}
+      else if(it.kind==='sec'){const [lb,list,th]=it.s;if(draw){x.textAlign='center';x.font='700 26px '+FF;x.fillStyle='#8db8a7';x.fillText(lb,W/2,y+26)}y+=44;
+        if(th){if(draw){x.font='800 28px '+FF;const tw=x.measureText('テーマ：'+th).width+48;x.fillStyle='#13392b';rr(W/2-tw/2,y,tw,50,25,true);x.strokeStyle='#12b874';x.lineWidth=2;rr(W/2-tw/2,y,tw,50,25,false);x.fillStyle='#3df5a6';x.fillText('テーマ：'+th,W/2,y+35)}y+=64}
+        const cols=list.length===1?1:2,bw=cols===1?BW*0.7:(BW-16)/2,bh=72;
+        list.forEach((n,i)=>{const r=Math.floor(i/cols),c=i%cols;const rowN=Math.min(cols,list.length-r*cols);const rowW=rowN*bw+(rowN-1)*16;const bx=W/2-rowW/2+c*(bw+16),by=y+r*(bh+12);
+          if(draw){x.fillStyle='#061611';rr(bx,by,bw,bh,16,true);x.strokeStyle='#1f4c3b';x.lineWidth=2;rr(bx,by,bw,bh,16,false);x.fillStyle='#eafff6';x.font='800 32px '+FF;x.textAlign='center';x.fillText((list.length>1?(i+1)+'. ':'')+n,bx+bw/2,by+47)}});
+        y+=Math.ceil(list.length/cols)*(bh+12)+18}
+      else if(it.kind==='logh'){if(draw){x.textAlign='left';x.font='800 32px '+FF;x.fillStyle='#3df5a6';x.fillText('質問と回答のログ',P,y+32);x.fillStyle='#1f4c3b';x.fillRect(P,y+48,BW,2)}y+=68}
+      else if(it.kind==='log'){const h=it.h;const who=h.asker==='me'?'あなた':'相手';
+        const head='TURN '+h.turn+'・'+who+(h.guess?'の回答':'の質問');
+        const boxesW=h.guess?150:(h.ans?h.ans.length:G.N)*(BOX+8);
+        const tw=BW-40-Math.min(boxesW,BW*0.45);
+        const body=h.guess?h.guess.map((n,i)=>(h.guess.length>1?(i+1)+'.':'')+n).join('　'):h.text;
+        const lines=wrap(body,'700 30px '+FF,tw);
+        const brow=Math.max(1,Math.ceil(boxesW/(BW*0.45)));
+        const hh=Math.max(40+lines.length*42+20,brow*(BOX+8)+40);
+        if(draw){x.fillStyle=h.asker==='me'?'#0f3022':'#0a1d16';rr(P,y,BW,hh,18,true);x.textAlign='left';x.font='600 22px '+FF;x.fillStyle='#8db8a7';x.fillText(head,P+20,y+32);x.font='700 30px '+FF;x.fillStyle='#eafff6';lines.forEach((l,i)=>x.fillText(l,P+20,y+72+i*42));
+          if(h.guess){const ok=h.res==='ok',nr=h.res==='near';x.fillStyle=ok?'#ff3d5a':nr?'#2fe08a':'#3b8cff';rr(P+BW-150,y+hh/2-26,130,52,12,true);x.fillStyle=nr?'#032015':'#fff';x.font='800 26px '+FF;x.textAlign='center';x.fillText(ok?'正解':nr?'惜しい':G.N>1?'ハズレ':'残念',P+BW-85,y+hh/2+9)}
+          else{const per=Math.max(1,Math.floor((BW*0.45)/(BOX+8)));(h.ans||Array(G.N).fill(null)).forEach((a,i)=>{const r=Math.floor(i/per),c=i%per;const n=Math.min(per,(h.ans||[]).length||G.N);const bx=P+BW-20-(n-c)*(BOX+8)+8,by=y+20+r*(BOX+8);sym(a,bx,by,BOX)})}}
+        y+=hh+12}
+      else if(it.kind==='foot'){if(draw){x.textAlign='center';x.font='500 22px '+FF;x.fillStyle='#8db8a7';x.fillText('ワールドトリガー アキネイター（非公式ファンゲーム）',W/2,y+40)}y+=70}
+    }
+    return y+P/2;
+  };
+  function rr(a,b,w,h,r,fill){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();fill?x.fill():x.stroke()}
+  function sym(a,bx,by,s){const col={'はい':'#ff3d5a','部分的にはい':'#2fe08a','どちらともいえない':'#9aa8a3','いいえ':'#3b8cff'}[a]||'#8db8a7';x.fillStyle='#061611';rr(bx,by,s,s,10,true);x.strokeStyle=col;x.lineWidth=3;rr(bx,by,s,s,10,false);x.lineWidth=s*0.11;x.lineCap='round';x.lineJoin='round';const c=s/2,q=s*0.3;x.beginPath();
+    if(a==='はい')x.arc(bx+c,by+c,q,0,Math.PI*2);else if(a==='部分的にはい'){x.moveTo(bx+c,by+c-q);x.lineTo(bx+c+q,by+c+q*0.8);x.lineTo(bx+c-q,by+c+q*0.8);x.closePath()}else if(a==='どちらともいえない'){x.moveTo(bx+c-q,by+c);x.lineTo(bx+c+q,by+c)}else if(a==='いいえ'){x.moveTo(bx+c-q,by+c-q);x.lineTo(bx+c+q,by+c+q);x.moveTo(bx+c+q,by+c-q);x.lineTo(bx+c-q,by+c+q)}x.stroke()}
+  cv.width=W;cv.height=Math.ceil(layout(false));
+  const g=x.createLinearGradient(0,0,0,cv.height);g.addColorStop(0,'#0c3a29');g.addColorStop(.35,'#03100b');x.fillStyle=g;x.fillRect(0,0,W,cv.height);
+  x.strokeStyle='rgba(61,245,166,.06)';x.lineWidth=1;for(let i=0;i<W;i+=44){x.beginPath();x.moveTo(i,0);x.lineTo(i,cv.height);x.stroke()}for(let j=0;j<cv.height;j+=44){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
+  layout(true);
+  return await new Promise(r=>cv.toBlob(r,'image/png'));
+}
+async function saveImage(){
+  const btn=$('e-img');btn.disabled=true;btn.textContent='画像を作成中…';
+  try{
+    const blob=await renderResultImage();if(!blob)throw 0;
+    const fname='worldtrigger-akinator-result.png';
+    let dl=null;try{dl=CL?await Promise.race([CL.use('downloads'),wait(2500).then(()=>null)]):null}catch(e){}
+    if(dl){try{await dl.save({filename:fname,data:blob});toast('画像を保存しました');return}catch(e){if(e&&e.code==='declined')return}}
+    try{const f=new File([blob],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:shareText()});return}}catch(e){if(e&&e.name==='AbortError')return}
+    const url=URL.createObjectURL(blob);
+    try{const a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+    $('ipv-img').src=url;openM('m-img');
+  }catch(e){toast('画像を作成できませんでした')}
+  finally{btn.disabled=false;btn.textContent='画像で保存'}
+}
+function stopTimers(){G.tk=null;closeOv('ov-load');$('auto').classList.remove('on')}
+
+/* ===== AI ===== */
+const SC={'はい':{1:0,p:-.6,n:-.4,0:-3},'部分的にはい':{1:-.5,p:0,n:-.4,0:-2},'どちらともいえない':{1:-.8,p:-.3,n:0,0:-.8},'いいえ':{1:-3,p:-1.5,n:-.4,0:0}};
+const vk=v=>v===1?1:v===0?0:v==='p'?'p':'n';
+function aiThink(who,diff){
+  const N=G.N;
+  const mine=G.hist.filter(h=>h.asker===who&&h.key&&Array.isArray(h.ans));
+  const gs=G.hist.filter(h=>h.asker===who&&h.guess);
+  const nearG=gs.find(h=>h.res==='near');const set=nearG?new Set(nearG.guess):null;
+  const tried=new Set(gs.map(h=>h.guess.join('|')));
+  const ex=N===1?new Set(gs.map(h=>h.guess[0])):new Set();
+  const slots=[];
+  for(let i=0;i<N;i++){
+    const sc=CH.filter(c=>set?set.has(c.n):!ex.has(c.n)).map(c=>({c,s:mine.reduce((a,h)=>a+SC[h.ans[i]][vk(evalKey(c,h.key))],0)}));
+    const top=Math.max(...sc.map(p=>p.s));
+    slots.push({sc:sc.sort((a,b)=>b.s-a.s),cand:sc.filter(p=>p.s>=top-1.2).map(p=>p.c)});
+  }
+  const build=noise=>{const used=new Set();const order=[...slots.keys()].sort(()=>noise?Math.random()-.5:0);const out=[];
+    for(const i of order){const l=slots[i].sc.filter(p=>!used.has(p.c.n));const p=noise?l[Math.min(l.length-1,Math.floor(Math.random()*Math.min(3,l.length)))]:l[0];out[i]=p.c.n;used.add(p.c.n)}return out};
+  const guess=()=>{let g=build(false);for(let t=0;t<200&&tried.has(g.join('|'));t++)g=build(true);return{type:'g',names:g}};
+  if(qLeft(who)===0)return guess();
+  const open=slots.filter(sl=>!sl.fix&&sl.cand.length>1);
+  const asked=new Set(mine.map(h=>h.key.replace('!','')));
+  const opts=Object.keys(Q).filter(k=>!asked.has(k)).map(k=>({k,s:open.reduce((a,sl)=>{let y=0,n=0;sl.cand.forEach(c=>{const v=Q[k].f(c);if(v===1)y++;else if(v===0)n++});return a+Math.min(y,n)},0)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s);
+  const amb=slots.reduce((a,sl)=>a*sl.cand.length,1);
+  if(!opts.length||amb===1){if(diff!=='easy'||Math.random()<.6||!opts.length)return guess()}
+  if(diff==='hard'&&amb<=2)return guess();
+  if(diff==='normal'&&amb<=2&&Math.random()<.5)return guess();
+  const o=diff==='hard'?opts[0]:diff==='normal'?pick(opts.slice(0,3)):pick(opts);
+  return{type:'q',key:o.k,text:Q[o.k].t};
+}
+async function freeAnswers(chars,text){
+  const kb=()=>{const k=mapKey(text);return chars.map(c=>k?ansOf(evalKey(c,k)):'どちらともいえない')};
+  if(!S.ai)return kb();
+  const s=await Promise.race([SP,wait(3000).then(()=>null)]);
+  if(!s)return kb();
+  try{
+    const ac=new AbortController();const to=setTimeout(()=>ac.abort(),25000);
+    const list=chars.map((c,i)=>`${i+1}. ${c.n}（${c.k}） 参考: ${facts(c)}`).join('\n');
+    const prompt=`あなたは漫画『ワールドトリガー』のキャラクター当てゲームの回答者です。\nお題のキャラクター（${chars.length}人、この順番）:\n${list}\n\nプレイヤーの質問: 「${text}」\n\nこの質問を、上のキャラクター1人ずつに当てはめて、原作の設定と参考データに基づき正直に判定してください。各回答は「はい」「部分的にはい」「どちらともいえない」「いいえ」のいずれか。意味が不明、または原作から判断できない場合は「どちらともいえない」。キャラ名を直接たずねる質問にも正直に答えること。\nJSONのみを出力。answersは上の順番どおり${chars.length}個: {"answers":["はい"]}`;
+    const v=await s.json(prompt,{modelTier:'quick',signal:ac.signal});clearTimeout(to);
+    const a=v&&v.answers;
+    if(Array.isArray(a)&&a.length===chars.length&&a.every(x=>ANS.includes(x)))return a;
+  }catch(e){}
+  return kb();
+}
+async function aiAct(who,pid){
+  if(!G||pid!==G.pid||G.busy||G.over)return;
+  if(who==='me'&&!G.autoMe)return;
+  if(G.phase==='ask'&&asker()===who){
+    const r=aiThink(who,who==='opp'&&G.mode==='solo'?G.diff:'normal');
+    if(r.type==='g')doGuess(who,r.names,true,'local');else doQuestion(who,r.text,r.key,true,'local',true);
+  }else if(G.phase==='answer'&&answerer()===who){
+    const cs=listOf(who).map(byName);const q=G.q;
+    const pre=G.pre&&G.pre.text===q.text&&Array.isArray(G.pre.answers)&&G.pre.answers.length===cs.length?G.pre.answers:null;
+    const a=pre||(q.gen&&q.key?cs.map(c=>ansOf(evalKey(c,q.key))):await freeAnswers(cs,q.text));
+    if(pid!==G.pid||(who==='me'&&!G.autoMe))return;
+    if(G.mode==='net'&&who==='opp'&&!oppProxyCond())return;
+    doAnswer(who,a,true,'local');
+  }
+}
+
+/* ===== タイムアウト／離席 ===== */
+function startTakeover(why){if(G.tk||G.autoMe||!myPhase()||G.busy)return;G.tk={at:Date.now(),why};$('l-t').textContent=why==='away'?'画面から離れています…':'持ち時間を使い切りました';$('l-n').textContent='10';openOv('ov-load')}
+function cancelTakeover(silent){if(!G||!G.tk)return;const w=G.tk.why;G.tk=null;closeOv('ov-load');if(!silent&&w==='time')G.bonus+=60}
+function autoOn(why){G.autoMe=true;G.autoWhy=why;$('auto').classList.add('on');aiAct('me',G.pid)}
+function autoOff(){if(!G||!G.autoMe)return;G.autoMe=false;$('auto').classList.remove('on');G.phaseAt=Date.now();G.bonus=0;toast('操作権が戻りました');render()}
+$('l-back').onclick=()=>cancelTakeover(false);
+$('b-back').onclick=autoOff;
+document.addEventListener('visibilitychange',()=>{
+  if(!G)return;G.away=document.hidden;NET.publish();
+  if(document.hidden){if(!G.over&&myPhase())startTakeover('away')}
+  else{if(G.tk)cancelTakeover(true);if(G.autoMe&&G.autoWhy==='away')autoOff()}
+});
+setInterval(()=>{
+  if(!G||G.over)return;
+  if(G.tk){const r=10-Math.floor((Date.now()-G.tk.at)/1000);$('l-n').textContent=Math.max(0,r);if(r<=0){const w=G.tk.why;G.tk=null;closeOv('ov-load');autoOn(w)}}
+  if(!G.busy&&myPhase()&&!G.autoMe){const r=Math.max(0,Math.ceil(LIMIT+G.bonus-(Date.now()-G.phaseAt)/1000));const t=$('tm');t.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');t.classList.toggle('low',r<=30);if(r<=0)startTakeover('time')}
+  if(G.mode==='net'&&G.phase==='setup'){
+    $('t-ost').textContent=NET.os&&NET.os.rd===1?'相手は準備完了です':'';
+    if(!G.ready){const r=Math.max(0,60-Math.floor((Date.now()-G.setupAt)/1000));const e=$('t-tm');e.textContent='残り 0:'+String(r).padStart(2,'0');e.classList.toggle('low',r<=10);if(r<=0)autoSetup()}
+  }
+  if(G&&G.mode==='net')oppWatch();
+},250);
+
+/* ===== 描画 ===== */
+function boxes(h){
+  const one=G.N===1;
+  if(!h.ans)return `<div class="sbs${one?' one':''}">${Array.from({length:G.N},(_,i)=>`<span class="sb sw">${one?'…':''}${one?'':`<sup>${i+1}</sup>`}</span>`).join('')}</div>`;
+  return `<div class="sbs${one?' one':''}">${h.ans.map((a,i)=>`<span class="sb y${SYM[a]}" title="${one?'':(i+1)+'人目：'}${esc(AL(a))}" aria-label="${one?'':(i+1)+'人目 '}${esc(AL(a))}">${one?'':`<sup>${i+1}</sup>`}${symSVG(a)}</span>`).join('')}</div>`;
+}
+function itemHTML(h){
+  const who=h.asker==='me'?'あなた':'相手';const net=G.mode==='net';const ai=h.ai&&(net||h.asker==='me')?'（AI代行）':'';const aai=h.aai&&(net||h.asker==='opp');
+  const cls=(h.asker==='me'&&G.style!=='solo'?'me':'');
+  if(h.guess){
+    const nm=G.N===1?'「'+esc(h.guess[0])+'」':h.guess.map((n,i)=>`<span style="white-space:nowrap">${i+1}.${esc(n)}</span>`).join('　');
+    return `<li class="${cls} gs"><div class="tx"><span class="w">TURN ${h.turn}・${who}の回答${ai}${h.final?'（最終）':''}</span>${nm}</div><span class="sb ${h.res==='ok'?'sok':h.res==='near'?'snear':'sng'}">${h.res==='ok'?'正解':h.res==='near'?'惜しい':G.N>1?'ハズレ':'残念'}</span></li>`;
+  }
+  return `<li class="${cls}"><div class="tx"><span class="w">TURN ${h.turn}・${who}の質問${ai}</span>${esc(h.text)}${aai?'<small class="ai">AIが回答</small>':''}</div>${boxes(h)}</li>`;
+}
+function slotBtn(i,name,cur,sym){return `<button type="button" data-i="${i}" class="${cur?'cur':''}"><i>${i+1}</i>${name?esc(name):'<span class="dim">未選択</span>'}${sym?`<span class="sb y${SYM[sym]}">${symSVG(sym)}</span>`:''}</button>`}
+function renderAnswerPane(){
+  const N=G.N;
+  if(N===1){$('a-q').innerHTML='<small>相手の質問（あなたのお題：'+esc(G.myTopics[0])+'）</small>'+esc(G.q.text);$('a-slots').innerHTML='';$('a-btns').hidden=false;$('a-go').hidden=true;return}
+  const done=G.ad.filter(Boolean).length===N&&G.ai_>=N;
+  $('a-q').innerHTML='<small>相手の質問'+(done?'':'　'+(G.ai_+1)+'人目「'+esc(G.myTopics[G.ai_])+'」について答えてください')+'</small>'+esc(G.q.text);
+  $('a-slots').innerHTML=G.myTopics.map((n,i)=>slotBtn(i,n,i===G.ai_,G.ad[i])).join('');
+  $('a-slots').querySelectorAll('button').forEach(b=>b.onclick=()=>{G.ai_=+b.dataset.i;renderAnswerPane()});
+  $('a-btns').hidden=done;$('a-go').hidden=!done;
+}
+function renderGuessPane(){
+  const N=G.N;const fin=G.lim&&qLeft('me')===0;
+  $('g-note').textContent=(fin?'質問回数を使い切りました。最後の回答です（はずれると'+(G.style==='solo'?'ゲームオーバー':'脱落')+'）。':'')+(N>1?'当てる順番どおりに'+N+'人選んでください':'');
+  if(N===1){$('g-slots').innerHTML='';return}
+  $('g-slots').innerHTML=Array.from({length:N},(_,i)=>slotBtn(i,G.gd[i],i===G.gi)).join('');
+  $('g-slots').querySelectorAll('button').forEach(b=>b.onclick=()=>{G.gi=+b.dataset.i;renderGuessPane();$('g-in').focus()});
+  $('g-in').placeholder=(G.gi+1)+'人目のキャラ名';
+}
+function render(){
+  if(!G)return;
+  const log=$('log');log.innerHTML=G.hist.map(h=>itemHTML(h)).join('');
+  const gm=$('g-main');gm.scrollTop=gm.scrollHeight;
+  const solo=G.style==='solo';
+  $('i-mewrap').hidden=solo||!G.myTopics.length;
+  $('i-meth').textContent=G.myTheme?'テーマ：'+G.myTheme:'';$('i-oth').textContent=G.N>1&&!G.over?(G.style==='solo'?'お題のテーマ':'相手のお題のテーマ')+'：？？？（答えの公開時に公開）':'';
+  $('i-me').innerHTML=G.myTopics.map((n,i)=>`<b>${G.N>1?(i+1)+'. ':''}${esc(n)}</b>`).join('');
+  const pr=[];
+  if(G.lim){pr.push(`あなたの残り質問 <b>${qLeft('me')}回</b>`);if(!solo)pr.push(`相手 <b>${qLeft('opp')}回</b>`)}
+  if(G.out.opp)pr.push('<b>相手は脱落</b>');if(G.out.me&&!solo)pr.push('<b>あなたは脱落</b>');
+  $('i-prog').innerHTML=pr.join('　');
+  $('i-ng').textContent='';$('i-ai').hidden=G.mode!=='solo';
+  const pan=$('pan');pan.hidden=['setup','coin','cut'].includes(G.phase);
+  $('b-give').hidden=G.over;
+  const mine=myPhase();const askMe=G.phase==='ask'&&asker()==='me';
+  if(askMe&&qLeft('me')===0)G.tab='g';
+  $('tabs').style.visibility=askMe?'visible':'hidden';
+  $('tabs').querySelector('[data-t=q]').disabled=qLeft('me')===0;
+  $('tm').style.visibility=mine&&!G.autoMe?'visible':'hidden';
+  let p='p-w',wt='',ws='';
+  if(askMe){p=G.tab==='g'?'p-g':'p-q';$('g-msg').textContent=G.N>1?G.N+'人のキャラを順番どおりに推理しよう！':'相手のお題を推理しよう！';if(p==='p-g')renderGuessPane()}
+  else if(G.phase==='answer'&&answerer()==='me'){p='p-a';renderAnswerPane();$('g-msg').textContent=G.N>1?'あなたのお題1人ずつについて答えよう':'質問に答えよう'}
+  else if(G.phase==='ask'){wt='相手の質問を待っています…';ws=G.mode==='solo'?'AI隊員が考えています':'';$('g-msg').textContent=''}
+  else if(G.phase==='answer'){wt=solo?'回答を待っています…':'相手の回答を待っています…';ws='「'+G.q.text+'」';$('g-msg').textContent=''}
+  else if(G.phase==='show'||G.phase==='banner'){wt='…';ws=''}
+  else if(G.phase==='over'){p='p-r';$('g-msg').textContent=''}
+  if(G.autoMe&&mine){p='p-w';wt='AIが代わりに操作中…';ws='「操作に戻る」でいつでも交代できます'}
+  $('w-t').textContent=wt;$('w-s').textContent=ws;
+  $('pan').classList.toggle('rev',G.over);
+  $('pan').classList.toggle('tall',!G.over&&(p==='p-a'||(G.N>1&&p==='p-g')));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id===p));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===G.tab));
+}
+let HT='me';
+function renderHis(){
+  const solo=!G||G.style==='solo';
+  $('h-tabs').hidden=solo;
+  document.querySelectorAll('#h-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.h===HT));
+  const w=solo?'me':HT;
+  const l=G?G.hist.filter(h=>h.asker===w):[];
+  $('h-list').innerHTML=l.length?l.map(h=>itemHTML(h)).join(''):`<li class="dim">${w==='me'?'まだあなたの質問はありません':'まだ相手の質問はありません'}</li>`;
+}
+
+/* ===== 入力 ===== */
+const updCnt=()=>$('q-cnt').textContent=$('q-in').value.length+' / 60';
+$('q-in').oninput=updCnt;
+$('q-done').onclick=()=>{const t=$('q-in').value.trim();if(!t){toast('質問を入力してください');return}$('cf-q').textContent=t;cfReset();openM('m-cf')};
+function cfReset(){$('cf-issue').hidden=true;$('cf-acts').hidden=false;$('cf-acts2').hidden=true;const b=$('cf-ok');b.disabled=false;b.textContent='質問する'}
+const OPENQ=/(何|なに|なん[でのに歳人]|誰|だれ|どこ|いつ|どう|なぜ|どれ|どの|どんな|いくつ|何人|何歳|何色)/;
+function localCheck(t){
+  const x=t.replace(/[？?！!。、\s]/g,'');
+  if(x.length<3)return '質問が短すぎて、何をたずねているかわかりません。';
+  if(OPENQ.test(x)&&!/(何か|どちらか|どこか|誰か)/.test(x))return '「はい／いいえ」で答えられない聞き方になっています。（例：「何歳？」→「20歳以上ですか？」）';
+  if(/(または|もしくは|それとも|かつ|あるいは)/.test(x))return '2つ以上のことを同時にたずねています。1つずつ質問してください。';
+  if(/(強い|弱い|かっこいい|カッコいい|かわいい|可愛い|人気|好き|嫌い|イケメン|美人|すごい|やばい|面白い)/.test(x))return '人によって答えが変わる言葉（強い・人気・かっこいい など）が入っています。原作の設定で決まることをたずねてください。';
+  return null;
+}
+async function checkQuestion(text){
+  const li=localCheck(text);if(li)return{issue:li};
+  const chars=G.oppTopics.map(byName);
+  if(S.ai){
+    const s=await Promise.race([SP,wait(3000).then(()=>null)]);
+    if(s){try{
+      const ac=new AbortController();const to=setTimeout(()=>ac.abort(),25000);
+      const list=chars.map((c,i)=>`${i+1}. ${c.n}（${c.k}） 参考: ${facts(c)}`).join('\n');
+      const prompt=`あなたは漫画『ワールドトリガー』のキャラクター当てゲームの審判です。\nお題のキャラクター（${chars.length}人、この順番）:\n${list}\n\nプレイヤーの質問: 「${text}」\n\nまず、この質問が「はい／いいえ」で客観的に答えられる、明確な質問かを判定してください。次のどれかに当てはまれば clear=false：はい・いいえで答えられない／主観で答えが変わる（強い、人気など）／比べる基準がない（背が高い、など）／2つ以上のことを同時に聞いている／指している対象や時期が不明確。clear=falseのときは、issueに「どこがあいまいで、どう直せばよいか」を日本語で1〜2文で書く（お題のキャラや答えのヒントになることは絶対に書かない）。\nclear=trueのときは、質問をキャラクター1人ずつに当てはめ、原作の設定と参考データに基づいて answers を順番どおり${chars.length}個返す。各回答は「はい」「部分的にはい」「どちらともいえない」「いいえ」のいずれか。原作から判断できない場合は「どちらともいえない」。\nJSONのみを出力: {"clear":true,"issue":"","answers":["はい"]}`;
+      const v=await s.json(prompt,{modelTier:'quick',signal:ac.signal});clearTimeout(to);
+      if(v&&v.clear===false&&typeof v.issue==='string'&&v.issue.trim())return{issue:v.issue.trim().slice(0,200)};
+      if(v&&v.clear===true){const a=v.answers;return{answers:Array.isArray(a)&&a.length===chars.length&&a.every(x=>ANS.includes(x))?a:null}}
+    }catch(e){}}
+  }
+  if(!mapKey(text))return{issue:'簡易判定モードでは、この質問の言葉を判断できません。所属（玉狛・鈴鳴など）・ポジション・階級・性別・部隊名・キャラ名などを使ってたずねてください。'};
+  return{answers:null};
+}
+function sendMyQuestion(t,pre){closeM('m-cf');G.pre=pre?{text:t.slice(0,60),answers:pre}:null;doQuestion('me',t,mapKey(t),false,'local',false)}
+$('cf-ok').onclick=async()=>{
+  const t=$('q-in').value.trim();if(!t||!G){closeM('m-cf');return}
+  if(G.mode!=='solo'){sendMyQuestion(t,null);return}
+  const b=$('cf-ok');b.disabled=true;b.textContent='確認中…';
+  const r=await checkQuestion(t);
+  if(!G||G.over||G.phase!=='ask'||asker()!=='me'||!$('m-cf').classList.contains('on')){cfReset();return}
+  if(r.issue){$('cf-why').textContent=r.issue;$('cf-issue').hidden=false;$('cf-acts').hidden=true;$('cf-acts2').hidden=false;return}
+  sendMyQuestion(t,r.answers);
+};
+$('cf-fix').onclick=()=>{closeM('m-cf');cfReset();$('q-in').focus()};
+$('cf-force').onclick=()=>{const t=$('q-in').value.trim();cfReset();if(t)sendMyQuestion(t,null)};
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{G.tab=b.dataset.t;render()});
+const fillSlot=n=>{if(G.N===1){$('g-in').value=n;$('g-sug').innerHTML='';return}
+  const dup=G.gd.findIndex((x,i)=>x===n&&i!==G.gi);if(dup>=0)G.gd[dup]=undefined;
+  G.gd[G.gi]=n;$('g-in').value='';$('g-sug').innerHTML='';
+  for(let k=1;k<=G.N;k++){const j=(G.gi+k)%G.N;if(!G.gd[j]){G.gi=j;break}}
+  renderGuessPane()};
+$('g-in').oninput=()=>{$('g-err').textContent='';renderSug($('g-sug'),$('g-in').value,fillSlot)};
+$('g-done').onclick=()=>{
+  let names;
+  if(G.N===1){const c=findChar($('g-in').value);if(!c){$('g-err').textContent='候補からキャラを選んでください';return}names=[c.n]}
+  else{const c=findChar($('g-in').value);if(c)fillSlot(c.n);if(G.gd.filter(Boolean).length<G.N){$('g-err').textContent='あと'+(G.N-G.gd.filter(Boolean).length)+'人選んでください';return}names=G.gd.slice(0,G.N)}
+  doGuess('me',names,false,'local')};
+document.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>{
+  if(!G||G.phase!=='answer')return;const a=b.dataset.a;
+  if(G.N===1){doAnswer('me',[a],false,'local');return}
+  G.ad[G.ai_]=a;let nx=G.N;for(let k=1;k<=G.N;k++){const j=G.ai_+k;if(j<G.N&&!G.ad[j]){nx=j;break}}
+  if(nx===G.N){const e=G.ad.findIndex((x,i)=>i<G.N&&!x);nx=e>=0?e:G.N}
+  G.ai_=nx;renderAnswerPane()});
+$('a-go').onclick=()=>doAnswer('me',G.ad.slice(0,G.N),false,'local');
+$('t-in').oninput=()=>{$('t-err').textContent='';renderSug($('t-sug'),$('t-in').value,addPick)};
+$('t-ok').onclick=()=>{
+  if(PICK.length<G.N){const c=findChar($('t-in').value);if(c)addPick(c.n);else if($('t-in').value.trim()){$('t-err').textContent='候補の中からキャラを選んでください';return}}
+  if(PICK.length<G.N){$('t-err').textContent='あと'+(G.N-PICK.length)+'人選んでください';return}
+  const th=$('t-th').value.trim();
+  if(G.N>1&&!th){$('t-err').textContent='お題のテーマを入力してください';$('t-th').focus();return}
+  setTopics(PICK,th);
+};
+function autoSetup(){
+  if(!G||G.ready||G.phase!=='setup')return;
+  if(!PICK.length&&G.N>1){const r=pickThemed('normal',G.N);PICK=r.topics;if(!$('t-th').value.trim())$('t-th').value=r.theme}
+  else{const pool=CH.filter(c=>c.f>=2&&!PICK.includes(c.n)).sort(()=>Math.random()-.5);while(PICK.length<G.N)PICK.push(pool.pop().n)}
+  if(G.N>1&&!$('t-th').value.trim())$('t-th').value='（時間切れのため未設定）';
+  renderPick();toast('時間切れのため、残りを自動で設定しました');setTopics(PICK,$('t-th').value.trim());
+}
+$('t-back').onclick=()=>{G=null;show('s-solo')};
+$('t-rand').onclick=()=>{$('t-err').textContent='';if(G.N>1){const r=pickThemed('normal',G.N);PICK=r.topics;$('t-th').value=r.theme}else{PICK=[pick(CH.filter(c=>c.f>=2)).n]}renderPick()};
+$('b-his').onclick=()=>{HT='me';renderHis();openM('m-his')};
+document.querySelectorAll('#h-tabs button').forEach(b=>b.onclick=()=>{HT=b.dataset.h;renderHis()});
+$('e-img').onclick=saveImage;
+$('e-x').onclick=()=>{closeM('m-end');if(G){render();$('g-main').scrollTop=0}};
+$('b-rev').onclick=()=>{if(G&&G.over)openM('m-end')};
+$('b-give').onclick=()=>{if(G&&!G.over)openM('m-give')};
+$('gv-ok').onclick=()=>{closeM('m-give');if(!G||G.over)return;if(G.mode==='net'){NET.acts.push({t:'r',n:G.turn});NET.publish()}endGame('giveup')};
+document.addEventListener('pointerdown',()=>{if(G&&G.tk&&G.tk.why==='time')cancelTakeover(false)},true);
+
+/* ===== 画面遷移 ===== */
+const OPT={style:'solo',n:1,diff:'normal',lim:0};let BIG=6;
+const segPick=(id,attr,fn)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[attr])});
+segPick('o-mode','v',v=>OPT.style=v);
+segPick('o-num','n',v=>{const n=+v;$('o-stp').classList.toggle('on',n===6);OPT.n=n===6?BIG:n});
+segPick('o-lim','l',v=>OPT.lim=+v);
+segPick('diff','d',v=>OPT.diff=v);
+const setBig=d=>{BIG=Math.max(6,Math.min(10,BIG+d));$('o-big').textContent=BIG;OPT.n=BIG};
+$('o-minus').onclick=()=>setBig(-1);$('o-plus').onclick=()=>setBig(1);
+$('b-solo').onclick=()=>show('s-solo');
+$('b-how').onclick=()=>openM('m-how');
+$('b-set').onclick=()=>{$('s-name').value=S.name;$('s-sfx').checked=S.sfx;$('s-ai').checked=S.ai;openM('m-set')};
+$('s-name').oninput=e=>{S.name=e.target.value.trim().slice(0,12)||S.name;saveS()};
+$('s-sfx').onchange=e=>{S.sfx=e.target.checked;saveS()};
+$('s-ai').onchange=e=>{S.ai=e.target.checked;saveS()};
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('s-top'));
+$('b-go').onclick=()=>newGame('solo',{...OPT},'AI隊員');
+$('b-net').onclick=()=>show('s-ncfg');
+const NOPT={n:1,lim:0};let NBIG=6;
+segPick('n-num','n',v=>{const n=+v;$('n-stp').classList.toggle('on',n===6);NOPT.n=n===6?NBIG:n});
+segPick('n-lim','l',v=>NOPT.lim=+v);
+const setNBig=d=>{NBIG=Math.max(6,Math.min(10,NBIG+d));$('n-big').textContent=NBIG;NOPT.n=NBIG};
+$('n-minus').onclick=()=>setNBig(-1);$('n-plus').onclick=()=>setNBig(1);
+$('n-go').onclick=()=>startMatch();
+const CFG=()=>'n'+NOPT.n+'l'+NOPT.lim;
+const CFGTXT=()=>NOPT.n+'人・'+(NOPT.lim?'質問'+NOPT.lim+'回まで':'質問回数の上限なし');
+$('m-cancel').onclick=()=>{NET.reset();show('s-top')};
+$('e-top').onclick=()=>{closeM('m-end');NET.reset();G=null;show('s-top')};
+$('e-again').onclick=()=>{closeM('m-end');const m=G.mode,real=G.real,o=G.opts,nm=G.oppName;NET.reset();if(m==='net'||real==='net'){G=null;startMatch()}else newGame('solo',o,nm)};
+
+/* ===== せかいとあそぶ（オンライン） ===== */
+const enc=s=>btoa(unescape(encodeURIComponent(s))).split('').reverse().join('');
+const dec=s=>{try{return decodeURIComponent(escape(atob(String(s).split('').reverse().join(''))))}catch(e){return ''}};
+const san=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18)||'x';
+const NET={lobby:null,gr:null,me:null,opp:null,oppName:'',os:null,acts:[],px:[],ap:new Set(),st:'idle',t0:0,target:null,pairAt:0,oppHere:false,oppSeen:0,un:[],tick:null,
+  publish(){if(!this.gr||!G||G.mode!=='net')return;this.gr.presence({nm:S.name.slice(0,12),tp:G.ready&&G.myTopics.length?enc(G.myTopics.join('|')):'',th:G.ready&&G.myTheme?enc(G.myTheme):'',rd:G.ready?1:0,acts:this.acts.slice(-4),px:this.px.slice(-3),aw:G.away?1:0}).catch(()=>{})},
+  reset(){this.un.forEach(f=>{try{f()}catch(e){}});this.un=[];clearInterval(this.tick);if(this.gr)this.gr.leave().catch(()=>{});this.gr=null;if(this.lobby)this.lobby.presence({wt:null,pr:null}).catch(()=>{});Object.assign(this,{opp:null,os:null,acts:[],px:[],ap:new Set(),st:'idle',target:null,oppHere:false})}
+};
+async function startMatch(){
+  NET.reset();show('s-match');NET.st='seek';NET.t0=Date.now();
+  const t=$('m-t');t.textContent='マッチング中…';t.className='h';$('m-s').textContent='同じ設定（'+CFGTXT()+'）のプレイヤーを探しています';$('m-cancel').hidden=false;
+  NET.tick=setInterval(()=>{
+    if(NET.st!=='seek'&&NET.st!=='pair')return;
+    const s=Math.floor((Date.now()-NET.t0)/1000);$('m-s').textContent='同じ設定（'+CFGTXT()+'）のプレイヤーを探しています（'+s+'秒）';
+    if(NET.st==='pair'&&Date.now()-NET.pairAt>6000){NET.st='seek';NET.target=null;NET.lobby&&NET.lobby.presence({wt:'seek',pr:null}).catch(()=>{})}
+    if(s>=(NET.lobby?30:6))matchAI();
+  },500);
+  let room=null;try{room=CL?await Promise.race([CL.use('room'),wait(8000).then(()=>null)]):null}catch(e){}
+  if(NET.st!=='seek'||!room)return;
+  NET.lobby=room;
+  room.presence({wt:'seek',pr:null,nm:S.name.slice(0,12),ts:Date.now(),cf:CFG()}).catch(()=>{});
+  NET.un.push(room.onPeers(ch=>lobbyPeers(ch.peers),()=>{}));
+}
+function lobbyPeers(ps){
+  if(NET.st!=='seek'&&NET.st!=='pair')return;
+  const me=ps.find(p=>p.sameTab);if(!me)return;NET.me=me.peer;
+  const others=ps.filter(p=>!p.isMe&&p.kind==='viewer'&&p.presence&&p.presence.wt&&p.presence.cf===CFG());
+  const prop=others.find(p=>p.presence.wt==='pair'&&p.presence.pr===NET.me);
+  if(prop){if(NET.target!==prop.peer){NET.target=prop.peer;NET.lobby.presence({wt:'pair',pr:prop.peer}).catch(()=>{})}matched(prop);return}
+  if(NET.st==='pair')return;
+  const sk=others.filter(p=>p.presence.wt==='seek').sort((a,b)=>(a.presence.ts||0)-(b.presence.ts||0));
+  if(sk.length&&NET.me<sk[0].peer){NET.st='pair';NET.target=sk[0].peer;NET.pairAt=Date.now();NET.lobby.presence({wt:'pair',pr:sk[0].peer}).catch(()=>{})}
+}
+async function matched(p){
+  if(NET.st==='match')return;NET.st='match';NET.opp=p.peer;NET.oppName=String(p.presence.nm||'ボーダー隊員').slice(0,12);
+  matchShow(NET.oppName);
+  const [a,b]=[NET.me,NET.opp].sort();
+  let h=0;for(const ch of a+b)h=(h*31+ch.charCodeAt(0))>>>0;
+  NET.firstPeer=h%2?a:b;
+  try{NET.gr=await NET.lobby.join(('g-'+san(a)+'-'+san(b)).slice(0,48))}catch(e){NET.gr=null}
+  NET.lobby.presence({wt:'play',pr:null}).catch(()=>{});
+  if(!NET.gr){matchAI(true);return}
+  NET.oppHere=true;NET.goneAt=0;
+  NET.un.push(NET.gr.onPeers(ch=>grPeers(ch.peers),()=>{}));
+  setTimeout(()=>{if(NET.st!=='match')return;NET.st='game';newGame('net',{style:'alt',n:NOPT.n,lim:NOPT.lim,diff:'normal'},NET.oppName);NET.publish()},1700);
+}
+function matchShow(name){clearInterval(NET.tick);const t=$('m-t');t.textContent='マッチ！';t.className='h hit';$('m-s').textContent='対戦相手：'+name;$('m-cancel').hidden=true;sfx('ok')}
+function matchAI(){
+  if(NET.st==='game')return;NET.reset();NET.st='ai';
+  const nm='AI隊員#'+Math.floor(1000+Math.random()*9000);
+  matchShow(nm+'（AI）');$('m-s').textContent='対戦相手が見つからなかったため、AI隊員とマッチしました';
+  setTimeout(()=>{if(NET.st!=='ai')return;newGame('solo',{style:'alt',n:NOPT.n,lim:NOPT.lim,diff:'normal',net:1},nm+'（AI）');G.real='net'},1900);
+}
+function grPeers(ps){
+  const o=ps.find(p=>p.peer===NET.opp);NET.oppHere=!!o;
+  if(o){NET.goneAt=0;NET.os=o.presence||{}}else if(!NET.goneAt)NET.goneAt=Date.now();
+  netSync();
+}
+function netRec(who,src,act){
+  if(G.mode!=='net')return;
+  NET.ap.add((act.t==='a'?'a':'x')+act.n);
+  if(src!=='local')return;
+  (who==='me'?NET.acts:NET.px).push(act);NET.publish();
+}
+function netSync(){
+  if(!G||G.mode!=='net'||G.over)return;
+  if(NET.os&&Array.isArray(NET.os.acts)&&NET.os.acts.some(a=>a&&a.t==='r')&&G.phase!=='setup'){endGame('oppgiveup');return}
+  if(!G.oppTopics.length&&NET.os&&NET.os.rd===1&&NET.os.tp){const t=dec(NET.os.tp).split('|').filter(byName);if(t.length===G.N){G.oppTopics=t;G.oppTheme=dec(NET.os.th||'').slice(0,30)}}
+  if(G.phase==='setup'&&G.ready&&G.oppTopics.length===G.N){beginBattle(NET.firstPeer===NET.me?'me':'opp');return}
+  if(G.busy)return;
+  const os=NET.os||{};const oa=Array.isArray(os.acts)?os.acts:[],fm=Array.isArray(os.px)?os.px:[];
+  const n=G.turn;
+  const find=(list,ts,key)=>NET.ap.has(key)?null:list.find(x=>x&&x.n===n&&ts.includes(x.t));
+  let a=null,who=null;
+  if(G.phase==='ask'){who=asker();a=find(who==='opp'?oa:fm,['q','g'],'x'+n)}
+  else if(G.phase==='answer'){who=answerer();a=find(who==='opp'?oa:fm,['a'],'a'+n)}
+  if(!a)return;
+  if(who==='me'){cancelTakeover(true)}
+  if(a.t==='q')doQuestion(who,String(a.v||'').slice(0,60),typeof a.k==='string'&&a.k?a.k:null,!!a.ai,'remote',!!a.g);
+  else if(a.t==='g')doGuess(who,String(a.v||'').split('|'),!!a.ai,'remote');
+  else doAnswer(who,String(a.v||'').split('|'),!!a.ai,'remote');
+}
+function oppProxyCond(){return !NET.oppHere||(NET.os&&NET.os.aw===1)||Date.now()-G.phaseAt>(LIMIT+15)*1000}
+function oppWatch(){
+  if(G.phase==='setup'&&!NET.oppHere&&NET.goneAt&&Date.now()-NET.goneAt>25000){
+    G.mode='solo';G.real='net';G.diff='normal';G.oppName+='（AI）';$('g-vs').textContent='VS '+G.oppName;
+    if(!G.oppTopics.length){if(G.N>1){const r=pickThemed('normal',G.N);G.oppTopics=r.topics;G.oppTheme=r.theme}else G.oppTopics=pickTopics('normal',G.N)}
+    $('t-tm').hidden=true;renderPick();
+    toast('相手が切断したため、AIが代わりに対戦します');if(G.ready)setTopics(G.myTopics,G.myTheme);return}
+  if(G.busy||!oppPhase())return;
+  if(oppProxyCond()){
+    if(!G.oppLoadAt)G.oppLoadAt=Date.now();
+    const r=10-Math.floor((Date.now()-G.oppLoadAt)/1000);
+    $('w-s').textContent=r>0?'相手の応答がありません…AI代行まで '+r+' 秒':'相手が不在のため、AIが代わりに操作しています';
+    if(r<=0&&!G.oppRun){G.oppRun=true;const pid=G.pid;aiAct('opp',pid).finally(()=>{G.oppRun=false})}
+  }else if(G.oppLoadAt){G.oppLoadAt=0;render()}
+}
+}
+</script>
+</body>
+</html>
