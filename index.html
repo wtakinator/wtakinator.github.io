@@ -1334,6 +1334,42 @@ $('e-top').onclick=()=>{closeM('m-end');NET.reset();G=null;show('s-top')};
 $('e-again').onclick=()=>{closeM('m-end');const m=G.mode,real=G.real,o=G.opts,nm=G.oppName;NET.reset();if(m==='net'||real==='net'){G=null;startMatch()}else newGame('solo',o,nm)};
 
 /* ===== せかいとあそぶ（オンライン） ===== */
+/* ▼ Firebaseの設定をここに貼り付けてください（databaseURL を必ず含めること）。空のままならAI隊員との対戦になります。 */
+const FB_CONFIG={
+  apiKey: "AIzaSyAQoGj8v8JWmSSfQZ-yulYlhUNzBqKG7j0",
+  authDomain: "worldtrigger-akinator.firebaseapp.com",
+  databaseURL: "https://worldtrigger-akinator-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "worldtrigger-akinator",
+  storageBucket: "worldtrigger-akinator.firebasestorage.app",
+  messagingSenderId: "1047986402142",
+  appId: "1:1047986402142:web:036a2b7deee65eca52d5cf"
+};
+/* ▲ ここまで */
+let FBDB=null;
+const FBID='p'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
+async function fbInit(){
+  if(FBDB)return FBDB;if(!FB_CONFIG||!FB_CONFIG.databaseURL)return null;
+  if(!window.firebase||!window.firebase.database){const V='10.12.2';await loadScript('https://www.gstatic.com/firebasejs/'+V+'/firebase-app-compat.js');await loadScript('https://www.gstatic.com/firebasejs/'+V+'/firebase-database-compat.js')}
+  const app=firebase.apps.length?firebase.app():firebase.initializeApp(FB_CONFIG);
+  FBDB=firebase.database(app);return FBDB;
+}
+function fbRoom(db,path){
+  const ref=db.ref('rooms/'+path+'/peers');const me=ref.child(FBID);
+  let pres={},snap=[],left=false;const hs=[];
+  const self=()=>({peer:FBID,sameTab:true,isMe:true,kind:'viewer',guest:false,by:null,presence:pres,updatedAt:Date.now()});
+  const fire=()=>{const ch={peers:snap,joined:[],left:[],updated:[]};hs.slice().forEach(h=>{try{h(ch)}catch(e){}})};
+  const cb=ref.on('value',sn=>{const v=sn.val()||{};snap=Object.entries(v).filter(([id])=>id!==FBID).map(([id,o])=>({peer:id,sameTab:false,isMe:false,kind:'viewer',guest:false,by:null,presence:(o&&o.p)||{},updatedAt:(o&&o.ts)||0}));snap.unshift(self());fire()},()=>{});
+  try{me.onDisconnect().remove()}catch(e){}
+  return{
+    presence(patch){pres={...pres};for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}if(snap.length)snap[0]=self();if(left)return Promise.resolve();return me.set({p:JSON.parse(JSON.stringify(pres)),ts:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})},
+    onPeers(h){hs.push(h);setTimeout(()=>{if(snap.length)h({peers:snap,joined:[],left:[],updated:[]})},0);return()=>{const i=hs.indexOf(h);if(i>=0)hs.splice(i,1)}},
+    peers:()=>snap,
+    join(n){return Promise.resolve(fbRoom(db,'g-'+n))},
+    leave(){left=true;try{ref.off('value',cb);me.onDisconnect().cancel()}catch(e){}return me.remove().catch(()=>{})},
+    connected:()=>true,emit(){return Promise.resolve()},on(){return()=>{}}
+  };
+}
 const enc=s=>btoa(unescape(encodeURIComponent(s))).split('').reverse().join('');
 const dec=s=>{try{return decodeURIComponent(escape(atob(String(s).split('').reverse().join(''))))}catch(e){return ''}};
 const san=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,18)||'x';
@@ -1351,6 +1387,7 @@ async function startMatch(){
     if(s>=(NET.lobby?30:6))matchAI();
   },500);
   let room=null;try{room=CL?await Promise.race([CL.use('room'),wait(8000).then(()=>null)]):null}catch(e){}
+  if(!room){try{const db=await Promise.race([fbInit(),wait(8000).then(()=>null)]);if(db)room=fbRoom(db,'lobby')}catch(e){}}
   if(NET.st!=='seek'||!room)return;
   NET.lobby=room;
   room.presence({wt:'seek',pr:null,nm:S.name.slice(0,12),ts:Date.now(),cf:CFG()}).catch(()=>{});
