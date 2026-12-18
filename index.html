@@ -26,9 +26,16 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit
 .btn:disabled{opacity:.4;pointer-events:none}
 .icon{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--ln);background:rgba(10,29,22,.8);color:var(--tr)}
 .icon svg{width:24px;height:24px}
+.kb .pan,.kb .pan.tall{height:auto;max-height:64%;padding-top:8px;padding-bottom:8px}
+.kb #q-in{flex:none;height:72px;min-height:0}
+.kb .info,.kb .gmsg,.kb #q-cnt{display:none}
+.kb .gh{padding-top:6px;padding-bottom:6px}
+.kb .prow{margin-bottom:6px}
+.send{min-height:44px;padding:6px 16px;font-size:15px;flex:none}
+.gh .give{min-height:44px;padding:4px 10px;font-size:13px}
 .give{min-height:40px;padding:4px 14px;border-radius:10px;border:1px solid #7a3442;color:#ff8a9b;font-weight:900;font-size:14px;background:rgba(255,61,90,.08);flex:none}
 .give:active{transform:scale(.96)}
-.app{position:relative;width:100%;height:var(--vh,100dvh);overflow:hidden}
+.app{position:fixed;top:0;left:0;width:100%;height:var(--vh,100dvh);overflow:hidden;transform:translateY(var(--vt,0px))}
 .scr{position:absolute;inset:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);width:100%;max-width:520px;margin:0 auto;display:none;flex-direction:column}
 .scr.on{display:flex;animation:fin .35s ease}
 @keyframes fin{from{opacity:0;transform:translateY(8px)}}
@@ -149,7 +156,7 @@ input:focus,textarea:focus{border-color:var(--tr)}
 
 <style>
 #s-game{background:rgba(3,16,11,.55)}
-.gh{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--ln);background:rgba(6,22,17,.92)}
+.gh{display:grid;grid-template-columns:46px 1fr auto auto;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--ln);background:rgba(6,22,17,.92)}
 .gh .mid{text-align:center;line-height:1.25;overflow:hidden}
 .gh .mid b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gh .mid small{color:var(--dim);font-size:12.5px}
@@ -228,6 +235,7 @@ input:focus,textarea:focus{border-color:var(--tr)}
   <header class="gh">
     <button class="icon" id="b-his" aria-label="質問履歴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg></button>
     <div class="mid"><b id="g-vs"></b><small id="g-st"></small></div>
+    <button class="give" id="b-give" aria-label="降参する">降参</button>
     <div class="turn">TURN<b id="g-turn">-</b></div>
   </header>
   <div class="setup" id="g-setup">
@@ -260,19 +268,19 @@ input:focus,textarea:focus{border-color:var(--tr)}
     <div class="prow">
       <div class="tabs" id="tabs"><button data-t="q" class="on">質問</button><button data-t="g">回答</button></div>
       <div class="tm" id="tm"></div>
-      <button class="give" id="b-give" aria-label="降参する">降参</button>
+      <button class="btn pri send" id="b-send">入力完了</button>
     </div>
     <div class="pane on" id="p-q">
-      <textarea id="q-in" maxlength="60" placeholder="はい／いいえで答えられる質問を入力（例：玉狛支部の所属ですか？）"></textarea>
-      <div class="row"><span class="dim" id="q-cnt">0 / 60</span><button class="btn pri" id="q-done">入力完了</button></div>
+      <textarea id="q-in" maxlength="60" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="はい／いいえで答えられる質問を入力（例：玉狛支部の所属ですか？）"></textarea>
+      <div class="row"><span class="dim" id="q-cnt">0 / 60</span><button class="btn pri" id="q-done" hidden>入力完了</button></div>
     </div>
     <div class="pane" id="p-g">
       <p class="dim" id="g-note" style="margin:0;font-size:13px"></p>
       <div class="slots" id="g-slots"></div>
-      <input id="g-in" placeholder="相手のお題だと思うキャラ名" autocomplete="off">
+      <input id="g-in" placeholder="相手のお題だと思うキャラ名" autocomplete="off" autocorrect="off" enterkeyhint="done">
       <div class="sug" id="g-sug"></div>
       <p class="err" id="g-err" style="margin:0"></p>
-      <button class="btn pri" id="g-done">この答えで回答する</button>
+      <button class="btn pri" id="g-done" hidden>この答えで回答する</button>
     </div>
     <div class="pane" id="p-a">
       <p class="qq" id="a-q"></p>
@@ -799,7 +807,7 @@ const SP=CL?CL.use('sample').catch(()=>null):Promise.resolve(null);
 let AC;
 const unlockAudio=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
-if(window.visualViewport){const fit=()=>{document.documentElement.style.setProperty('--vh',Math.round(visualViewport.height)+'px');window.scrollTo(0,0)};visualViewport.addEventListener('resize',fit);fit()}
+if(window.visualViewport){const fit=()=>{const r=document.documentElement.style;r.setProperty('--vh',Math.round(visualViewport.height)+'px');r.setProperty('--vt',Math.max(0,Math.round(visualViewport.offsetTop))+'px');document.documentElement.classList.toggle('kb',visualViewport.height<window.innerHeight*0.78)};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);fit()}
 function sfx(type){if(!S.sfx)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();const m={q:[660,.08],a:[520,.08],ok:[880,.25],ng:[200,.3],turn:[440,.12],tick:[1000,.03]}[type]||[500,.05];o.type=type==='ng'?'sawtooth':'square';o.frequency.value=m[0];if(type==='ok')o.frequency.linearRampToValueAtTime(1320,AC.currentTime+m[1]);g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+m[1]);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+m[1])}catch(e){}}
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
 const openM=id=>$(id).classList.add('on');
@@ -1191,12 +1199,13 @@ function render(){
   $('i-prog').innerHTML=pr.join('　');
   $('i-ng').textContent='';$('i-ai').hidden=G.mode!=='solo';
   const pan=$('pan');pan.hidden=['setup','coin','cut'].includes(G.phase);
-  $('b-give').hidden=G.over;
+  $('b-give').hidden=G.over||['setup','coin','cut'].includes(G.phase);
   const mine=myPhase();const askMe=G.phase==='ask'&&asker()==='me';
   if(askMe&&qLeft('me')===0)G.tab='g';
   $('tabs').style.visibility=askMe?'visible':'hidden';
   $('tabs').querySelector('[data-t=q]').disabled=qLeft('me')===0;
   $('tm').style.visibility=mine&&!G.autoMe?'visible':'hidden';
+  const sb=$('b-send');sb.hidden=!(askMe&&!G.autoMe&&!G.over);sb.textContent=G.tab==='g'?'回答する':'入力完了';
   let p='p-w',wt='',ws='';
   if(askMe){p=G.tab==='g'?'p-g':'p-q';$('g-msg').textContent=G.N>1?G.N+'人のキャラを順番どおりに推理しよう！':'相手のお題を推理しよう！';if(p==='p-g')renderGuessPane()}
   else if(G.phase==='answer'&&answerer()==='me'){p='p-a';renderAnswerPane();$('g-msg').textContent=G.N>1?'あなたのお題1人ずつについて答えよう':'質問に答えよう'}
@@ -1304,6 +1313,7 @@ $('t-rand').onclick=()=>{$('t-err').textContent='';if(G.N>1){const r=pickThemed(
 $('b-his').onclick=()=>{HT='me';renderHis();openM('m-his')};
 document.querySelectorAll('#h-tabs button').forEach(b=>b.onclick=()=>{HT=b.dataset.h;renderHis()});
 $('e-img').onclick=saveImage;
+$('b-send').onclick=()=>{if(!G)return;(G.tab==='g'?$('g-done'):$('q-done')).click()};
 $('e-x').onclick=()=>{closeM('m-end');if(G){render();$('g-main').scrollTop=0}};
 $('b-rev').onclick=()=>{if(G&&G.over)openM('m-end')};
 $('b-give').onclick=()=>{if(G&&!G.over)openM('m-give')};
