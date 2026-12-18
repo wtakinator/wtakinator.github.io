@@ -12,6 +12,8 @@
 :root{color-scheme:dark;--bg:#03100b;--pn:#0a1d16;--pn2:#11291f;--ln:#1f4c3b;--ink:#eafff6;--dim:#8db8a7;--tr:#3df5a6;--tr2:#12b874;--red:#ff3d5a;--blue:#3b8cff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
+.sbi{position:fixed;width:4px;border-radius:4px;background:rgba(61,245,166,.6);pointer-events:none;opacity:0;transition:opacity .35s;z-index:100}.sbi.on{opacity:1;transition:none}
 html,body{height:100%}
 body{margin:0;display:grid;place-items:center;min-height:var(--vh,100dvh);background:radial-gradient(ellipse 90% 55% at 50% 30%,#0c3a29 0,transparent 70%),repeating-linear-gradient(0deg,#0b231a 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,#0b231a 0 1px,transparent 1px 44px),var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}
@@ -452,10 +454,10 @@ const D=[
 ['烏丸 京介','からすまきょうすけ',{g:'m',af:'玉狛',sq:'玉狛第一',sqx:{'旧太刀川隊':'p'},rk:'A',ro:'ar',mr:['gu'],art:'mid',se:0,ad:0,f:3}],
 ['林藤 ゆり','りんどうゆり',{g:'f',af:'玉狛',sq:'玉狛第一',rk:'A',ro:'op',ad:1,old:1,f:1}],
 ['林藤 匠','りんどうたくみ',{g:'m',af:'玉狛',rk:'幹部',ad:1,old:1,f:2}],
-['林藤 陽太郎','りんどうようたろう',{g:'m',af:'玉狛',rk:'なし',ad:0,se:0,f:2}],
+['林藤 陽太郎','りんどうようたろう',{g:'m',af:'玉狛',rk:'なし',nb:1,nc:1,ad:0,se:0,f:2}],
 ['ミカエル・クローニン','みかえるくろーにん',{g:'m',af:'玉狛',rk:'なし',ro:'at',eng:1,nb:1,ad:1,f:1}],
 ['レプリカ','れぷりか',{g:'x',hu:0,af:'玉狛',rk:'なし',nb:'p',f:2}],
-['雷神丸','らいじんまる',{g:'x',hu:0,af:'玉狛',rk:'なし',f:1}],
+['雷神丸','らいじんまる',{g:'x',hu:0,af:'玉狛',rk:'なし',nb:1,nc:1,f:1}],
 // ---- 上層部
 ['城戸 正宗','きどまさむね',{g:'m',af:'本部',rk:'幹部',ad:1,old:1,f:2}],
 ['忍田 真史','しのだまさふみ',{g:'m',af:'本部',rk:'幹部',ro:'at',ad:1,old:1,f:2}],
@@ -636,7 +638,7 @@ const D=[
 ['コスケロ','こすけろ',{g:'m',rk:'なし',nb:1,co:'ガロプラ',bt:0,f:1}],
 ['ヨミ','よみ',{g:'m',rk:'なし',nb:1,co:'ガロプラ',ro:'op',f:1}],
 ['ラタリコフ','らたりこふ',{g:'m',rk:'なし',nb:1,co:'ガロプラ',bt:0,al2:['オルカーン・マーダック','オルカーン','おるかーんまーだっく'],f:1}],
-['忍田 瑠花','しのだるか',{g:'f',af:'本部',rk:'なし',nb:1,f:1}]
+['忍田 瑠花','しのだるか',{g:'f',af:'本部',rk:'なし',nb:1,nc:1,f:1}]
 ];
 const CH=D.map(([full,k,o])=>{const n=full.replace(' ','');const p=full.split(' ');const al=[n,k,...(o.al2||[])];if(p.length>1){al.push(p[0]);if(p[1].length>1)al.push(p[1])}if(n.includes('・'))al.push(n.split('・')[0]);return Object.assign({n,k,al},o)});
 const byName=n=>CH.find(c=>c.n===n)||null;
@@ -650,7 +652,7 @@ const TRT={"忍田真史":"ノーマルトリガー（構成不明）、「弧�
 const TBASE=[...new Set(Object.values(TRG).flat().map(e=>e[0]))];
 const TALS=[...TBASE.map(b=>[b,b]),...Object.values(TRG).flat().filter(e=>e[5]).map(e=>[e[5],e[0]])].sort((a,b)=>b[0].length-a[0].length);
 const FORMS=['突撃銃','拳銃','散弾銃','擲弾銃','機関砲','槍'];
-function trigDefault(c){if(roles(c).includes('op')||c.civ===1||c.rk==='幹部'||c.staff||c.eng)return 0;if(isAgent(c)||c.nb===1||c.old)return null;return 0}
+function trigDefault(c){if(c.nc||roles(c).includes('op')||c.civ===1||c.rk==='幹部'||c.staff||c.eng)return 0;if(isAgent(c)||c.nb===1||c.old)return null;return 0}
 function trigScan(c,pred){const L=TRG[c.n];if(!L)return trigDefault(c);const es=L.filter(pred);if(es.some(e=>e[2]===1))return 1;if(es.some(e=>e[2]==='p'))return 'p';return TUS.has(c.n)?null:0}
 function trigKey(c,k){
   const [kind,x]=k.split(':');
@@ -668,7 +670,7 @@ const isAgent=c=>['S','A','B','C'].includes(c.rk);
 const rankF=R=>c=>c.rk===R?(c.rkv||1):(c.rkx&&c.rkx[R])||0;
 const sqF=s=>c=>c.sq===s?(c.sqv||1):(c.sqx&&c.sqx[s])||0;
 const roles=c=>Array.isArray(c.ro)?c.ro:c.ro?[c.ro]:[];
-const roleF=r=>c=>{const rs=roles(c);if(rs.includes(r))return 1;if(c.mr&&c.mr.includes(r))return 'p';if(!rs.length)return (isAgent(c)||c.nb===1)?null:0;return 0};
+const roleF=r=>c=>{const rs=roles(c);if(rs.includes(r))return 1;if(c.mr&&c.mr.includes(r))return 'p';if(!rs.length)return c.nc?0:(isAgent(c)||c.nb===1)?null:0;return 0};
 const Q={
  fem:{t:'女性ですか？',f:c=>c.g==='f'?1:c.g==='m'?0:null},
  hum:{t:'人間ですか？',f:c=>c.hu===0?0:1},
@@ -813,6 +815,8 @@ function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggl
 const openM=id=>$(id).classList.add('on');
 const closeM=id=>$(id).classList.remove('on');
 document.querySelectorAll('.mod').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='m-end'||e.target.closest('[data-close]'))m.classList.remove('on')}));
+{const bar=document.createElement('div');bar.className='sbi';bar.setAttribute('aria-hidden','true');document.body.appendChild(bar);let st;
+document.addEventListener('scroll',e=>{const el=e.target;if(!el||!el.getBoundingClientRect||el===document.documentElement)return;const max=el.scrollHeight-el.clientHeight;if(max<2)return;const r=el.getBoundingClientRect();const h=Math.max(28,r.height*el.clientHeight/el.scrollHeight);const top=r.top+(r.height-h)*(el.scrollTop/max);bar.style.top=top+'px';bar.style.left=(r.right-7)+'px';bar.style.height=h+'px';bar.classList.add('on');clearTimeout(st);st=setTimeout(()=>bar.classList.remove('on'),700)},true)}
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2200)}
 function renderSug(el,q,onPick){const l=suggest(q);el.innerHTML=l.map(c=>`<button type="button" data-n="${esc(c.n)}">${esc(c.n)}<small>${esc(c.sq||c.co||c.af||'')}</small></button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>onPick(b.dataset.n))}
 
