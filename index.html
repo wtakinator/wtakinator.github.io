@@ -716,13 +716,14 @@ Q.hasD={t:'弟子がいますか？',f:c=>REL.some(r=>r[0]===c.n)?1:REL.some(r=>
 [2,3,4,5].forEach(n=>Q['sz'+n]={t:n+'人編成の部隊に所属していますか？',f:c=>{const r=c.sq&&SZ[c.sq];if(!r)return 0;if(n<r[0]||n>r[1])return 0;return r[0]===r[1]&&(c.sqv||1)===1?1:'p'}});
 function rankV(c,k){
   // k: rk|rkin|bbf|bbfin : class(A|B|*) : n
-  const [kind,cls,ns]=k.split(':');const n=+ns;
+  const [kind,cls,ns,ms]=k.split(':');const n=+ns,m2=+ms;
   if(!c.sq)return 0;const r=SR[c.sq];
   if(!r)return /^(第|旧)/.test(c.sq)?null:0;
   if(cls!=='*'&&r[0]!==cls)return 0;
   const part=v=>v===1&&c.sqv==='p'?'p':v;
-  if(kind==='bbf'||kind==='bbfin'){if(r[3]==null)return 0;return part(kind==='bbf'?(r[3]===n?1:0):(r[3]<=n?1:0))}
+  if(kind==='bbf'||kind==='bbfin'||kind==='bbfr'){if(r[3]==null)return 0;return part(kind==='bbf'?(r[3]===n?1:0):kind==='bbfr'?(r[3]>=n&&r[3]<=m2?1:0):(r[3]<=n?1:0))}
   if(!r[1])return 0;
+  if(kind==='rkr')return part(r[1]>=n&&r[2]<=m2?1:(r[2]>=n&&r[1]<=m2)?'p':0);
   if(kind==='rk')return part(r[1]===n&&r[2]===n?1:(n>=r[1]&&n<=r[2])?'p':0);
   return part(r[2]<=n?1:r[1]<=n?'p':0);
 }
@@ -736,7 +737,7 @@ Q.pic={t:'作中に姿が描かれていますか？',f:c=>c.pic===undefined?1:c
 const ANS=['はい','部分的にはい','どちらともいえない','いいえ'];
 const AL=a=>a==='どちらともいえない'?'わからない／どちらともいえない':a;
 const ansOf=v=>v===1?'はい':v==='p'?'部分的にはい':v===0?'いいえ':'どちらともいえない';
-function evalKey(c,key){const inv=key[0]==='!';const k=inv?key.slice(1):key;let v=k.startsWith('nm:')?(c.n===k.slice(3)?1:0):Q[k]?Q[k].f(c):/^(ms|dc):/.test(k)?relV(c,k):/^(rk|rkin|bbf|bbfin):/.test(k)?rankV(c,k):/^(t|tm|ts|f):/.test(k)?trigKey(c,k):null;if(inv&&(v===0||v===1))v=1-v;return v}
+function evalKey(c,key){const inv=key[0]==='!';const k=inv?key.slice(1):key;let v=k.startsWith('nm:')?(c.n===k.slice(3)?1:0):Q[k]?Q[k].f(c):/^(ms|dc):/.test(k)?relV(c,k):/^(rk|rkin|rkr|bbf|bbfin|bbfr):/.test(k)?rankV(c,k):/^(t|tm|ts|f):/.test(k)?trigKey(c,k):null;if(inv&&(v===0||v===1))v=1-v;return v}
 const hira=s=>s.replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
 const norm=s=>hira(String(s).replace(/[\s・　]/g,'')).toLowerCase();
 const findChar=q=>{const n=norm(q);return n?CH.find(c=>c.al.some(a=>norm(a)===n))||null:null};
@@ -763,8 +764,14 @@ function mapKey(text){
   if(zm)k='sz'+('2２二'.includes(zm[1])?2:'3３三'.includes(zm[1])?3:'4４四'.includes(zm[1])?4:5);
   if(!k){
     const z=t.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0)).replace(/([一二三四五六七八九十]+)位/g,(m,x)=>{const v={一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9};let n=0;if(x.includes('十')){const [a,b]=x.split('十');n=(a?v[a]:1)*10+(b?v[b]:0)}else n=v[x]||0;return n+'位'});
-    const m=z.match(/(?:([ABＡＢ])\s*級)?[^0-9]{0,8}?(\d{1,2})\s*位/);
-    if(m&&/(順位|位|ランク)/.test(z)){const cls=m[1]?(m[1]==='A'||m[1]==='Ａ'?'A':'B'):'*';const within=/(以内|以上|まで|より上)/.test(z);const bbf=/BBF|ＢＢＦ|ファンブック|設定資料/.test(z);k=(bbf?(within?'bbfin':'bbf'):(within?'rkin':'rk'))+':'+cls+':'+m[2]}
+    const cm=z.match(/([ABＡＢ])\s*級/);const cls=cm?(cm[1]==='A'||cm[1]==='Ａ'?'A':'B'):'*';
+    const bbf=/BBF|ＢＢＦ|ファンブック|設定資料/.test(z);
+    const rg=z.match(/(\d{1,2})\s*位?\s*(?:[～〜~\-－ー−]|から)\s*(\d{1,2})\s*位/);
+    const up=z.match(/上位\s*(\d{1,2})/);
+    const one=z.match(/(\d{1,2})\s*位/);
+    if(rg){const a=Math.min(+rg[1],+rg[2]),b=Math.max(+rg[1],+rg[2]);k=(bbf?'bbfr':'rkr')+':'+cls+':'+a+':'+b}
+    else if(up){k=(bbf?'bbfin':'rkin')+':'+cls+':'+up[1]}
+    else if(one&&/(順位|位|ランク)/.test(z)){const within=/(以内|以上|まで|より上)/.test(z);k=(bbf?(within?'bbfin':'bbf'):(within?'rkin':'rk'))+':'+cls+':'+one[1]}
     else if(/ランク戦/.test(z)&&/(参加|出場|出て)/.test(z))k='rkp';
   }
   if(!k&&/(描かれ|登場シーン|姿が|顔が)/.test(t))k='pic';
