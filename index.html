@@ -747,12 +747,14 @@ Q.pic={t:'作中に姿が描かれていますか？',f:c=>c.pic===undefined?1:c
 const ANS=['はい','部分的にはい','どちらともいえない','いいえ'];
 const AL=a=>a==='どちらともいえない'?'わからない／どちらともいえない':a;
 const ansOf=v=>v===1?'はい':v==='p'?'部分的にはい':v===0?'いいえ':'どちらともいえない';
-function evalKey(c,key){const inv=key[0]==='!';const k=inv?key.slice(1):key;let v=k.startsWith('nm:')?(c.n===k.slice(3)?1:0):Q[k]?Q[k].f(c):/^(ms|dc):/.test(k)?relV(c,k):/^(rk|rkin|rkr|bbf|bbfin|bbfr):/.test(k)?rankV(c,k):/^(t|tm|ts|f):/.test(k)?trigKey(c,k):null;if(inv&&(v===0||v===1))v=1-v;return v}
+function evalKey(c,key){
+  if(key[0]==='~'){const v=evalKey(c,key.slice(1));return v===1?0:v===0?1:v}
+  if(key.includes('&')){const vs=key.split('&').map(x=>evalKey(c,x));if(vs.some(v=>v===0))return 0;if(vs.every(v=>v===1))return 1;if(vs.some(v=>v==null))return null;return 'p'}const inv=key[0]==='!';const k=inv?key.slice(1):key;let v=k.startsWith('nm:')?(c.n===k.slice(3)?1:0):Q[k]?Q[k].f(c):/^(ms|dc):/.test(k)?relV(c,k):/^(rk|rkin|rkr|bbf|bbfin|bbfr):/.test(k)?rankV(c,k):/^(t|tm|ts|f):/.test(k)?trigKey(c,k):null;if(inv&&(v===0||v===1))v=1-v;return v}
 const hira=s=>s.replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));
 const norm=s=>hira(String(s).replace(/[\s・　]/g,'')).toLowerCase();
 const findChar=q=>{const n=norm(q);return n?CH.find(c=>c.al.some(a=>norm(a)===n))||null:null};
 const suggest=q=>{const n=norm(q);if(!n)return[];return CH.filter(c=>c.al.some(a=>norm(a).includes(n))).slice(0,8)};
-const KW=[[/アフト/,'afto'],[/ガロプラ/,'galo'],[/近界|ネイバー/,'nb'],[/エンジニア|技術者|開発室/,'eng'],[/一般職員|職員/,'staff'],[/旧ボーダー|旧ボ/,'old'],[/一般人|民間人/,'civ'],[/生きて|生存/,'!dead'],[/亡くな|死ん|死亡|故人/,'dead'],[/家族|兄|姉|弟|妹|母|父|親/,'fam'],[/クラス|同級生|担任|先生|学校/,'sch'],[/上層部|幹部|司令|本部長|室長|支部長/,'ex'],[/鈴鳴/,'suzu'],[/玉狛/,'tama'],[/本部/,'hq'],[/隊長|リーダー/,'cap'],[/[SＳ]級/,'rS'],[/[AＡ]級/,'rA'],[/[BＢ]級/,'rB'],[/[CＣ]級|訓練生/,'rC'],[/中距離万能手|ミドルレンジ/,'arm'],[/近距離万能手|クロスレンジ/,'arc'],[/完璧万能手|パーフェクト/,'arp'],[/オールラウンダー|万能手/,'ar'],[/アタッカー|攻撃手/,'at'],[/シューター|射手/,'sh'],[/ガンナー|銃手/,'gu'],[/スナイパー|狙撃/,'sn'],[/オペレーター/,'op'],[/トラッパー/,'tr'],[/スポッター/,'sp'],[/黒トリガー|ブラックトリガー/,'bt'],[/サイドエフェクト|副作用/,'se'],[/メガネ|眼鏡|めがね/,'gl'],[/未成年|子供|子ども|10代|十代|中学|高校/,'!ad'],[/大人|成人|20歳|二十歳|２０歳/,'ad'],[/女/,'fem'],[/男/,'!fem'],[/動物|カピバラ/,'!hum'],[/人間/,'hum'],[/ボーダー/,'bd']];
+const KW=[[/アフト/,'afto'],[/ガロプラ/,'galo'],[/近界|ネイバー/,'nb'],[/エンジニア|技術者|開発室/,'eng'],[/一般職員|職員/,'staff'],[/旧ボーダー|旧ボ/,'old'],[/一般人|民間人/,'civ'],[/生きて|生存/,'!dead'],[/亡くな|死ん|死亡|故人/,'dead'],[/家族|兄|姉|弟(?!子)|妹|母|父|親/,'fam'],[/クラス|同級生|担任|先生|学校/,'sch'],[/上層部|幹部|司令|本部長|室長|支部長/,'ex'],[/鈴鳴/,'suzu'],[/玉狛/,'tama'],[/本部/,'hq'],[/隊長|リーダー/,'cap'],[/[SＳ]級/,'rS'],[/[AＡ]級/,'rA'],[/[BＢ]級/,'rB'],[/[CＣ]級|訓練生/,'rC'],[/中距離万能手|ミドルレンジ/,'arm'],[/近距離万能手|クロスレンジ/,'arc'],[/完璧万能手|パーフェクト/,'arp'],[/オールラウンダー|万能手/,'ar'],[/アタッカー|攻撃手/,'at'],[/シューター|射手/,'sh'],[/ガンナー|銃手/,'gu'],[/スナイパー|狙撃/,'sn'],[/オペレーター/,'op'],[/トラッパー/,'tr'],[/スポッター/,'sp'],[/黒トリガー|ブラックトリガー/,'bt'],[/サイドエフェクト|副作用/,'se'],[/メガネ|眼鏡|めがね/,'gl'],[/未成年|子供|子ども|10代|十代|中学|高校/,'!ad'],[/大人|成人|20歳|二十歳|２０歳/,'ad'],[/女/,'fem'],[/男/,'!fem'],[/動物|カピバラ/,'!hum'],[/人間/,'hum'],[/ボーダー/,'bd']];
 const ALS=CH.flatMap(c=>c.al.filter(a=>a.length>1||a==='迅').map(a=>[a,c.n])).sort((a,b)=>b[0].length-a[0].length);
 function mapKey(text){
   let t=String(text).replace(/第\s*[2２]/g,'第二').replace(/第\s*[1１]/g,'第一');
@@ -787,10 +789,19 @@ function mapKey(text){
   if(!k&&/(描かれ|登場シーン|姿が|顔が)/.test(t))k='pic';
   if(!k)for(const s of SQS)if(t.includes(s)){k='sq:'+s;break}
   if(!k){const h=hira(t);for(const [a,n] of ALS)if(t.includes(a)||h.includes(hira(a))&&/[ぁ-ん]{3,}/.test(a)){k='nm:'+n;break}}
-  if(!k)for(const [re,key] of KW)if(re.test(t)){k=key;break}
-  if(!k)return null;
-  if(neg)k=k[0]==='!'?k.slice(1):'!'+k;
-  return k;
+  // 質問に含まれる条件をすべて拾い、AND（すべて当てはまるか）で判定する
+  const spans=[],kws=[];
+  for(const [re,key] of KW){const g=new RegExp(re.source,'g');let m;while((m=g.exec(t))){const a=m.index,b=a+m[0].length;if(!m[0].length){g.lastIndex++;continue}if(spans.some(([x,y])=>a<y&&b>x))continue;spans.push([a,b]);if(!kws.some(w=>w.key===key))kws.push({key,a});break}}
+  const parts=[];if(k)parts.push({key:k,a:-1});
+  for(const w of kws){const base=w.key.replace('!','');if(k&&(k===w.key||k==='sq:'+base))continue;if(!parts.some(x=>x.key===w.key))parts.push(w)}
+  if(!parts.length)return null;
+  if(neg){
+    const ni=t.search(/(ではない|じゃない|ではありません|じゃありません|ないですか|ませんか|ないの)/);
+    let tgt=null;for(const x of parts)if(x.a>=0&&x.a<ni&&(!tgt||x.a>tgt.a))tgt=x;
+    if(!tgt)tgt=parts[0];
+    tgt.key=tgt.key[0]==='!'?tgt.key.slice(1):'!'+tgt.key;
+  }
+  return parts.map(x=>x.key).join('&');
 }
 const facts=c=>{const f=[];if(TRT[c.n])f.push('トリガー構成: '+TRT[c.n]);const PN={at:'アタッカー',sh:'シューター',gu:'ガンナー',sn:'スナイパー',ar:'オールラウンダー',op:'オペレーター',tr:'トラッパー',sp:'スポッター'};if(roles(c).length)f.push('ポジション: '+roles(c).map(r=>PN[r]).join('／')+(roles(c).includes('ar')?'（オールラウンダーはアタッカー・シューター・ガンナー・スナイパーのどれにも該当しない）':''));if(c.art)f.push('オールラウンダーの分類: '+{mid:'中距離万能手（ガンナー寄り）',cross:'近距離万能手（アタッカー寄り）',perfect:'完璧万能手'}[c.art]);if(c.mr)f.push('ほかにマスターランクの武器: '+c.mr.map(r=>PN[r]).join('、')+'（このポジションかと聞かれたら部分的にはい）');const ms=REL.filter(r=>r[1]===c.n).map(r=>r[0]),ds=REL.filter(r=>r[0]===c.n).map(r=>r[1]);if(ms.length)f.push('師匠: '+ms.join('、'));if(ds.length)f.push('弟子: '+ds.join('、'));if(c.sq&&SR[c.sq]){const r=SR[c.sq];f.push('所属部隊のランク: '+(r[1]?r[0]+'級'+(r[1]===r[2]?r[1]:r[1]+'〜'+r[2])+'位（ランク戦の最終順位）'+(r[3]?'、BBF記載時はB級'+r[3]+'位':''):r[0]+'級・ランク外'))}else if(c.sq&&/^(第|旧)/.test(c.sq))f.push('所属部隊のランク: 不明（旧部隊）');if(c.sq&&SZ[c.sq])f.push('所属部隊の編成人数: '+(SZ[c.sq][0]===SZ[c.sq][1]?SZ[c.sq][0]:SZ[c.sq][0]+'〜'+SZ[c.sq][1])+'名');const sq=[c.sq?c.sq+(c.sqv==='p'?'（脱退・除隊済み）':''):'',...Object.entries(c.sqx||{}).map(([s,v])=>s+(v==='p'?'（一時的・解散済み・移籍済み）':''))].filter(Boolean);if(sq.length)f.push('所属部隊: '+sq.join('、'));for(const k in Q){if(/^(sq:|ms:|dc:|sz|rkin:|rkp|t:|f:|proto|kai)/.test(k))continue;const v=Q[k].f(c);if(v!=null)f.push(Q[k].t.replace('？','')+' → '+ansOf(v))}return f.join(' / ')};
 
